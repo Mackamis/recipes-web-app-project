@@ -24,7 +24,7 @@
     </div>
 
     <div class="recipe-grid">
-      @for (recipe of latestRecipes; track recipe.name) {
+      @for (recipe of latestRecipes; track recipe.id) {
         <article class="recipe-card">
           <div class="recipe-card__image">
             <img [src]="recipe.imageUrl" alt="" loading="lazy" decoding="async" />
@@ -57,11 +57,13 @@
     </div>
 
     <div class="recipe-grid">
-      @for (recipe of popularRecipes; track recipe.name) {
+      @for (recipe of popularRecipes; track recipe.id) {
         <article class="recipe-card">
           <div class="recipe-card__image">
             <img [src]="recipe.imageUrl" alt="" loading="lazy" decoding="async" />
-            <span class="recipe-card__rating" aria-label="Rating 4.9 out of 5">★ 4.9</span>
+            <span class="recipe-card__rating" [attr.aria-label]="'Rating ' + recipe.grade + ' out of 5'">
+              ★ {{ recipe.grade.toFixed(1) }}
+            </span>
           </div>
           <div class="recipe-card__body">
             <h3>{{ recipe.name }}</h3>
@@ -90,7 +92,7 @@
     </div>
 
     <div class="recipe-grid">
-      @for (recipe of pantryRecipes; track recipe.name) {
+      @for (recipe of pantryRecipes; track recipe.id) {
         <article class="recipe-card">
           <div class="recipe-card__image">
             <img [src]="recipe.imageUrl" alt="" loading="lazy" decoding="async" />

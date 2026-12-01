@@ -1,0 +1,58 @@
+<div class="container">
+    <div class="card login shadow-sm">
+        <div class="card-body">
+        <h2 class="card-title mb-4">Login</h2>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+            <div class="mb-3">
+                <label for="identifier" class="form-label">Username or email *</label>
+            <input
+                id="identifier"
+                class="form-control"
+                formControlName="identifier"
+                autocomplete="username"
+                [class.is-invalid]="isInvalid('identifier')"
+            />
+            <div class="invalid-feedback">Enter your username or email.</div>
+        </div>
+
+        <div class="mb-4">
+            <label for="password" class="form-label">Password *</label>
+            <!-- Polje i Show/Hide dugme spojeni u jednu celinu -->
+            <div class="input-group has-validation">
+                <input
+                id="password"
+                class="form-control"
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                [class.is-invalid]="isInvalid('password')"
+                />
+                <button
+                type="button"
+                class="btn btn-outline-secondary btn-toggle"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                >
+                {{ showPassword ? 'Hide' : 'Show' }}
+                </button>
+                <div class="invalid-feedback">Enter your password.</div>
+            </div>
+        </div>
+
+        <button class="btn btn-login w-100" type="submit">Login</button>
+
+        @if (errorMessage) {
+            <div class="alert alert-danger mt-3 mb-0" role="alert">
+            {{ errorMessage }}
+            </div>
+        }
+
+        <p class="text-center mt-3 mb-0 login-footer">
+            Don't have an account?
+            <a routerLink="/register">Register</a>
+            </p>
+        </form>
+        </div>
+    </div>
+</div>

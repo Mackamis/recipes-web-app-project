@@ -1,7 +1,7 @@
 // inject is for dependency injection without constructor
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { UserService } from '../user.service';
+import { UserService } from '../../user.service';
 
 @Component({
   // name of tag for html component: <app-register></app-register>

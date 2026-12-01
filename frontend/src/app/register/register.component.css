@@ -1,0 +1,27 @@
+.register {
+    max-width: 28rem;
+    margin: var(--space-5) auto;
+    background: var(--color-amber-sky);
+    border-color: var(--color-golden-grass);
+}
+
+.register h2 {
+    color: var(--color-text-muted);
+}
+
+.register .field input,
+.register .field textarea {
+    background: var(--color-card-cream);
+    border-color: var(--color-golden-grass);
+}
+
+.register .button--primary {
+    background: var(--color-brand);
+    border-color: var(--color-ochre);
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.register .button--primary:hover {
+    background: var(--color-burnt-sienna);
+}

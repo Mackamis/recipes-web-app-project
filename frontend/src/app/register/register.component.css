@@ -1,0 +1,43 @@
+.register {
+  max-width: 28rem; 
+  margin: var(--space-5) auto;
+  background: var(--color-amber-sky);
+  border-color: var(--color-golden-grass);
+  padding: 0
+}
+
+.register h2 {
+  color: var(--color-text-muted);
+}
+
+.register .form-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.register .form-control {
+  background: var(--color-card-cream);
+  border-color: var(--color-golden-grass);
+  color: var(--color-text);
+}
+
+.register .form-control:focus {
+  border-color: var(--color-ochre);
+  box-shadow: 0 0 0 0.2rem rgba(224, 149, 78, 0.35);
+}
+
+.register .form-control.is-invalid {
+  border-color: var(--color-danger);
+}
+
+.register .btn-register {
+  background: var(--color-brand);
+  border-color: var(--color-ochre);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.register .btn-register:hover {
+  background: var(--color-burnt-sienna);
+  border-color: var(--color-burnt-sienna);
+}

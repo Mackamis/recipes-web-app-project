@@ -1,0 +1,121 @@
+<!-- 'as user' cuva vrednost signala u promenljivu 'user' -->
+@if (user(); as user) {
+    <div class="profile">
+
+        <div class="d-flex align-items-center gap-3 mb-3">
+            @if (user.profileImage) {
+                <img [src]="user.profileImage" alt="Profile picture" class="profile-avatar rounded-circle" />
+            } @else {
+                <div class="profile-avatar profile-avatar--empty rounded-circle d-flex align-items-center justify-content-center">
+                    {{ initials() }}
+                </div>
+            }
+
+            <div class="flex-grow-1 min-w-0">
+                <h2 class="profile-name mb-0 text-break">{{ user.fullName || user.username }}</h2>
+                <p class="profile-username mb-0">&#64;{{ user.username }}</p>
+            </div>
+
+            <button type="button" class="btn btn-sm profile-edit-btn" disabled title="Coming soon">
+                Edit profile
+            </button>
+        </div>
+
+        @if (user.bio) {
+            <p class="profile-bio mb-3">{{ user.bio }}</p>
+        } @else {
+            <p class="profile-bio fst-italic mb-3">No bio yet.</p>
+        }
+
+        <div class="card profile-stats mb-4">
+            <div class="card-body py-3">
+                <div class="row text-start">
+                    <div class="col-6">
+                        <div class="profile-stats__number">{{ addedRecipesCount }}</div>
+                        <div class="profile-label">Added recipes</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="profile-stats__number">{{ savedRecipesCount }}</div>
+                        <div class="profile-label">Saved recipes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="profile-section-title">Personal information</h3>
+
+        <div class="card profile-info mb-4">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="profile-label">Full name</div>
+                        <div class="profile-value text-break">{{ user.fullName || '—' }}</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="profile-label">Username</div>
+                        <div class="profile-value text-break">&#64;{{ user.username }}</div>
+                    </div>
+
+                    <!-- Email je dugačak, pa zauzima ceo red -->
+                    <div class="col-12">
+                        <div class="profile-label">Email address</div>
+                        <div class="profile-value text-break">{{ user.email }}</div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="profile-label">Phone number</div>
+                        <div class="profile-value">{{ user.phone || '—' }}</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="profile-label">Location</div>
+                        <div class="profile-value">{{ user.region || '—' }}</div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="profile-label">Member since</div>
+                        <div class="profile-value">
+                            @if (user.memberSince) {
+                                {{ user.memberSince | date: 'MMMM yyyy' }}
+                            } @else {
+                                —
+                            }
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="profile-label">Dietary preference</div>
+                        <div class="profile-value">{{ dietaryLabel() }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="profile-section-title mb-0">Added recipes</h3>
+            <span class="profile-count">{{ addedRecipesCount }} recipes</span>
+        </div>
+        <p class="profile-subtitle mb-3">Your recipes, all in one place</p>
+
+        @if (addedRecipesCount === 0) {
+            <div class="card profile-info text-center mb-3">
+                <div class="card-body py-4">
+                    <p class="mb-1 profile-value">No recipes yet</p>
+                    <p class="mb-0 profile-label">Recipes you add will show up here.</p>
+                </div>
+            </div>
+        }
+
+        <div class="d-flex justify-content-end mb-4">
+            <button
+                type="button"
+                class="btn profile-add-btn rounded-circle"
+                disabled
+                title="Coming soon"
+                aria-label="Add recipe"
+            >
+                +
+            </button>
+        </div>
+
+        <button type="button" class="btn btn-logout w-100" (click)="logout()">Logout</button>
+    </div>
+}

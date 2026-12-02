@@ -112,3 +112,33 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
+
+.app-navbar__avatar {
+  width: 2rem;
+  height: 2rem;
+  object-fit: cover;
+  border: 2px solid var(--color-card-cream);
+  flex-shrink: 0;
+}
+
+.app-navbar__avatar--empty {
+  background: var(--color-burnt-sienna);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.app-navbar__username {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.app-navbar__profile-link {
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-2);
+  transition: background-color 150ms ease;
+}
+
+.app-navbar__profile-link:hover {
+  background-color: var(--color-surface-muted);
+}

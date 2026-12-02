@@ -36,6 +36,7 @@ export interface User {
 
 export type NewUser = Omit<User, 'memberSince' | 'role'>;
 export type LoggedInUser = Omit<User, 'password'>;
+export type ProfileUpdate = Pick<User, 'region' | 'bio' | 'profileImage'>;
 const CURRENT_USER_KEY = 'currentUser';
 const USERS_KEY = 'users';  // mock user database
 
@@ -111,6 +112,30 @@ export class UserService {
     logout(): void {
         localStorage.removeItem(CURRENT_USER_KEY);
         this.currentUser.set(null);
+    }
+
+    updateProfile(changes: ProfileUpdate): string | null {
+        const current = this.currentUser();
+        if (!current) {
+            return 'You are not logged in.';
+        }
+
+        const index = this.users.findIndex(u => u.username === current.username);
+        if (index === -1) {
+            return 'User not found.';
+        }
+        
+        const updated: User = { ...this.users[index], ...changes };
+        this.users = this.users.map((u, i) => (i === index ? updated : u));
+        this.saveUsers();
+        const { password: _password, ...publicUser } = updated;
+        try {
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(publicUser));
+        } catch {
+            console.warn('Could not save current user to localStorage.');
+        }
+        this.currentUser.set(publicUser);
+        return null;
     }
 
     private saveUsers(): void {

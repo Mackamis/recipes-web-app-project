@@ -1,11 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { DIETARY_PREFERENCES, UserService } from '../../user.service';
 
 @Component({
   selector: 'app-profile',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })

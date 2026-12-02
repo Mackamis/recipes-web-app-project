@@ -16,9 +16,9 @@
                 <p class="profile-username mb-0">&#64;{{ user.username }}</p>
             </div>
 
-            <button type="button" class="btn btn-sm profile-edit-btn" disabled title="Coming soon">
+            <a routerLink="/profile/edit" class="btn btn-sm profile-edit-btn">
                 Edit profile
-            </button>
+            </a>
         </div>
 
         @if (user.bio) {
@@ -56,7 +56,6 @@
                         <div class="profile-value text-break">&#64;{{ user.username }}</div>
                     </div>
 
-                    <!-- Email je dugačak, pa zauzima ceo red -->
                     <div class="col-12">
                         <div class="profile-label">Email address</div>
                         <div class="profile-value text-break">{{ user.email }}</div>

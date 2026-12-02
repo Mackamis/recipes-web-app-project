@@ -1,49 +1,78 @@
 import { Injectable, signal } from '@angular/core';
 
+export type DietaryPreference =
+    | 'NO_RESTRICTIONS'
+    | 'VEGETARIAN'
+    | 'VEGAN'
+    | 'PESCATARIAN'
+    | 'GLUTEN_FREE'
+    | 'LACTOSE_FREE';
+
+// for dropdown menu
+export const DIETARY_PREFERENCES: { value: DietaryPreference; label: string }[] = [
+    { value: 'NO_RESTRICTIONS', label: 'No restrictions' },
+    { value: 'VEGETARIAN', label: 'Vegetarian' },
+    { value: 'VEGAN', label: 'Vegan' },
+    { value: 'PESCATARIAN', label: 'Pescatarian' },
+    { value: 'GLUTEN_FREE', label: 'Gluten free' },
+    { value: 'LACTOSE_FREE', label: 'Lactose free' },
+];
+
 export interface User {
+    fullName: string;
     username: string;
     email: string;
     phone: string;
     region: string;
+    dietaryPreference: DietaryPreference;
     bio: string;
+    profileImage: string | null;
+    memberSince: string;
     password: string;
 }
 
+export type NewUser = Omit<User, 'memberSince'>;
 export type LoggedInUser = Omit<User, 'password'>;
-
 const CURRENT_USER_KEY = 'currentUser';
+const USERS_KEY = 'users';  // mock user database
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-    users: User[] = [];
-
+    // mock user database
+    private users: User[] = this.loadUsers();
     readonly currentUser = signal<LoggedInUser | null>(this.loadCurrentUser());
-
-    register(user: User): string | null {
+    register(user: NewUser): string | null {
         if (this.users.some(u => u.username === user.username)) {
-        return 'Username is taken.';
+            return 'Username is taken.';
         }
-        this.users.push(user);
-        console.log('Users:', this.users);
+        if (this.users.some(u => u.email.toLowerCase() === user.email.toLowerCase())) {
+            return 'Email is already registered.';
+        }
+
+        this.users.push({ ...user, memberSince: new Date().toISOString() });
+        this.saveUsers();
         return null;
     }
 
     login(identifier: string, password: string): string | null {
-    const value = identifier.trim();
-    const user = this.users.find(
-        u =>
-        (u.username === value || u.email.toLowerCase() === value.toLowerCase()) &&
-        u.password === password,
-    );
+        const value = identifier.trim();
+        const user = this.users.find(
+            u =>
+                (u.username === value || u.email.toLowerCase() === value.toLowerCase()) &&
+                u.password === password,
+        );
 
-    if (!user) {
-        return 'Wrong username/email or password.';
-    }
+        if (!user) {
+            return 'Wrong username/email or password.';
+        }
 
-    const { password: _password, ...publicUser } = user;
-    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(publicUser));
-    this.currentUser.set(publicUser);
-    return null;
+        const { password: _password, ...publicUser } = user;
+        try {
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(publicUser));
+        } catch {
+        }
+        this.currentUser.set(publicUser);
+        return null;
     }
 
     logout(): void {
@@ -51,12 +80,29 @@ export class UserService {
         this.currentUser.set(null);
     }
 
+    private saveUsers(): void {
+        try {
+            localStorage.setItem(USERS_KEY, JSON.stringify(this.users));
+        } catch {
+            console.warn('Could not save users to localStorage (storage may be full).');
+        }
+    }
+    
+    private loadUsers(): User[] {
+        try {
+            const raw = localStorage.getItem(USERS_KEY);
+            return raw ? (JSON.parse(raw) as User[]) : [];
+        } catch {
+            return [];
+        }
+    }
+
     private loadCurrentUser(): LoggedInUser | null {
         try {
-        const raw = localStorage.getItem(CURRENT_USER_KEY);
-        return raw ? (JSON.parse(raw) as LoggedInUser) : null;
+            const raw = localStorage.getItem(CURRENT_USER_KEY);
+            return raw ? (JSON.parse(raw) as LoggedInUser) : null;
         } catch {
-        return null;
+            return null;
         }
     }
 }

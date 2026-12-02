@@ -132,3 +132,13 @@
   color: var(--color-text);
   font-weight: 600;
 }
+
+.app-navbar__profile-link {
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-2);
+  transition: background-color 150ms ease;
+}
+
+.app-navbar__profile-link:hover {
+  background-color: var(--color-surface-muted);
+}

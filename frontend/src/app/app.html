@@ -16,15 +16,21 @@
           </li>
 
           @if (currentUser(); as user) {
-            <li class="nav-item d-flex align-items-center gap-2">
-              @if (user.profileImage) {
-                <img [src]="user.profileImage" alt="" class="app-navbar__avatar rounded-circle" />
-              } @else {
-                <span class="app-navbar__avatar app-navbar__avatar--empty rounded-circle d-inline-flex align-items-center justify-content-center">
-                  {{ initials() }}
-                </span>
-              }
-              <span class="app-navbar__username">{{ user.username }}</span>
+              <li class="nav-item">
+              <a
+                class="app-navbar__profile-link d-flex align-items-center gap-2 text-decoration-none"
+                routerLink="/profile"
+                aria-label="Open my profile"
+              >
+                @if (user.profileImage) {
+                  <img [src]="user.profileImage" alt="" class="app-navbar__avatar rounded-circle" />
+                } @else {
+                  <span class="app-navbar__avatar app-navbar__avatar--empty rounded-circle d-inline-flex align-items-center justify-content-center">
+                    {{ initials() }}
+                  </span>
+                }
+                <span class="app-navbar__username">{{ user.username }}</span>
+              </a>
             </li>
             <li class="nav-item">
               <button type="button" class="button app-navbar__action app-navbar__action--login" (click)="logout()">

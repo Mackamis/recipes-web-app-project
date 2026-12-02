@@ -1,29 +1,85 @@
 .profile {
-  max-width: 32rem;
+  max-width: 40rem;
   margin: var(--space-5) auto;
-  background: var(--color-amber-sky);
-  border-color: var(--color-golden-grass);
-  padding: 0;
-}
-
-.profile h2 {
-  color: var(--color-text);
 }
 
 .profile-avatar {
   width: 4.5rem;
   height: 4.5rem;
-  background: var(--color-brand);
+  object-fit: cover;
+  flex-shrink: 0;
   border: 2px solid var(--color-ochre);
+}
+
+.profile-avatar--empty {
+  background: var(--color-brand);
   color: var(--color-text);
   font-size: var(--font-size-xl);
   font-weight: 700;
 }
 
-.profile-badge {
-  background: var(--color-ochre);
+.profile-name {
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.profile-username {
+  color: var(--color-ochre);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.profile-edit-btn {
+  background: #ffffff;
+  border: 1px solid var(--color-golden-grass);
   color: var(--color-text);
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.profile-bio {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.profile-stats {
+  background: var(--color-amber-sky);
+  border-color: var(--color-golden-grass);
+}
+
+.profile-stats__number {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.profile-section-title {
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+}
+
+.profile-subtitle {
+  color: var(--color-ochre);
+  font-size: var(--font-size-sm);
+}
+
+.profile-count {
+  color: var(--color-ochre);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.profile-info {
+  background: #ffffff;
+  border-color: var(--color-golden-grass);
 }
 
 .profile-label {
@@ -31,20 +87,36 @@
   font-size: var(--font-size-sm);
 }
 
-.profile .list-group-item {
-  background: var(--color-card-cream);
-  border-color: var(--color-golden-grass);
+.profile-value {
   color: var(--color-text);
+  font-weight: 600;
 }
 
-.profile .btn-logout {
+.profile-add-btn {
+  width: 3rem;
+  height: 3rem;
+  background: var(--color-ochre);
+  border-color: var(--color-ochre);
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1;
+  padding: 0;
+}
+
+.profile-edit-btn:disabled,
+.profile-add-btn:disabled {
+  opacity: 0.6;
+}
+
+.btn-logout {
   background: var(--color-card-cream);
   border-color: var(--color-burnt-sienna);
   color: var(--color-text);
   font-weight: 600;
 }
 
-.profile .btn-logout:hover {
+.btn-logout:hover {
   background: var(--color-burnt-sienna);
   color: var(--color-text);
 }

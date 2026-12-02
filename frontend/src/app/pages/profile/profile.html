@@ -1,0 +1,47 @@
+<!-- 'as user' čuva vrednost signala u promenljivu 'user' -->
+@if (user(); as user) {
+    <div class="container">
+        <div class="card profile shadow-sm">
+        <div class="card-body">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="profile-avatar rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
+                {{ initial() }}
+            </div>
+            <div>
+                <h2 class="card-title mb-1">{{ user.username }}</h2>
+                <span class="badge profile-badge">{{ user.region }}</span>
+            </div>
+        </div>
+
+        <h3 class="h6 profile-label">Bio</h3>
+        @if (user.bio) {
+            <p class="mb-4">{{ user.bio }}</p>
+        } @else {
+            <p class="mb-4 fst-italic profile-label">No bio yet.</p>
+        }
+
+        <ul class="list-group mb-4">
+            <li class="list-group-item d-flex justify-content-between gap-3">
+                <span class="profile-label">Email</span>
+                <span class="text-end text-break">{{ user.email }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between gap-3">
+                <span class="profile-label">Phone</span>
+                <span>{{ user.phone }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between gap-3">
+                <span class="profile-label">Region</span>
+                <span>{{ user.region }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                <span class="profile-label">Published recipes</span>
+                <span class="badge rounded-pill profile-badge">{{ recipeCount }}</span>
+            </li>
+        </ul>
+
+            <button type="button" class="btn btn-logout w-100" (click)="logout()">Logout</button>
+        </div>
+        </div>
+    </div>
+}

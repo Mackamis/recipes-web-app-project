@@ -14,12 +14,18 @@
           <li class="nav-item">
             <a class="button app-navbar__action" routerLink="/browse">Browse</a>
           </li>
-          <li class="nav-item">
-            <a class="button app-navbar__action" routerLink="/register">Register</a>
-          </li>
-          <li class="nav-item">
-            <a class="button app-navbar__action app-navbar__action--login" routerLink="/login">Login</a>
-          </li>
+          @if (currentUser(); as user) {
+            <li class="nav-item">
+              <a class="button app-navbar__action app-navbar__action--login" routerLink="/profile">{{ user.username }}</a>
+            </li>
+          } @else {
+            <li class="nav-item">
+              <a class="button app-navbar__action" routerLink="/register">Register</a>
+            </li>
+            <li class="nav-item">
+              <a class="button app-navbar__action app-navbar__action--login" routerLink="/login">Login</a>
+            </li>
+          }
         </ul>
       </div>
     </nav>

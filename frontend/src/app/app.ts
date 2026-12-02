@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { UserService } from './user.service';
 
 @Component({
   selector: 'app-root',
@@ -9,4 +10,5 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 })
 export class App {
   readonly currentYear = new Date().getFullYear();
+  readonly currentUser = inject(UserService).currentUser;
 }

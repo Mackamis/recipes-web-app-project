@@ -1,0 +1,115 @@
+<!-- 'as user' cuva vrednost signala u promenljivu 'user' -->
+@if (user(); as user) {
+    <!-- Bootstrap: container, card, card-body, shadow-sm -->
+    <div class="container">
+        <div class="card edit-profile shadow-sm">
+            <div class="card-body">
+                <h2 class="card-title mb-1">Edit profile</h2>
+                <p class="edit-profile-subtitle mb-4">Update your picture, bio and location.</p>
+
+                <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        @if (profileImage) {
+                            <img [src]="profileImage" alt="Profile picture preview" class="edit-profile-avatar rounded-circle" />
+                        } @else {
+                            <div class="edit-profile-avatar edit-profile-avatar--empty rounded-circle d-flex align-items-center justify-content-center">
+                                {{ initials() }}
+                            </div>
+                        }
+
+                        <div class="flex-grow-1">
+                            <label for="profileImage" class="form-label">Profile picture</label>
+                            <input
+                                #fileInput
+                                id="profileImage"
+                                type="file"
+                                accept="image/*"
+                                class="form-control form-control-sm"
+                                [class.is-invalid]="imageError"
+                                (change)="onImageSelected($event)"
+                            />
+                            <div class="form-text">JPG or PNG, max 1 MB.</div>
+                            @if (imageError) {
+                                <div class="invalid-feedback d-block">{{ imageError }}</div>
+                            }
+                            @if (profileImage) {
+                                <button type="button" class="btn btn-link btn-sm p-0 edit-profile-link" (click)="removeImage(fileInput)">
+                                    Remove picture
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <h3 class="h6 edit-profile-section mb-3">Account</h3>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">Username</label>
+                            <!-- Bootstrap: input-group sa prefiksom @ -->
+                            <div class="input-group">
+                                <span class="input-group-text">&#64;</span>
+                                <input id="username" class="form-control" [value]="user.username" readonly tabindex="-1" />
+                            </div>
+                            <div class="form-text">Username can't be changed.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email address</label>
+                            <input id="email" class="form-control" [value]="user.email" readonly tabindex="-1" />
+                        </div>
+                    </div>
+
+                    <h3 class="h6 edit-profile-section mb-3">Profile details</h3>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="region" class="form-label">Location *</label>
+                            <input
+                                id="region"
+                                class="form-control"
+                                formControlName="region"
+                                placeholder="Novi Sad, Serbia"
+                                [class.is-invalid]="isInvalid('region')"
+                            />
+                            <div class="form-text">Changing your location only affects recipes you publish from now on.</div>
+                            @if (isInvalid('region')) {
+                                <div class="invalid-feedback d-block">
+                                    @if (hasError('region', 'required')) { Enter your location. }
+                                    @if (hasError('region', 'maxlength')) { Max 60 characters. }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-12">
+                            <label for="bio" class="form-label">Bio</label>
+                            <textarea
+                                id="bio"
+                                class="form-control"
+                                formControlName="bio"
+                                rows="3"
+                                placeholder="Home cook, comfort-food lover..."
+                                [class.is-invalid]="isInvalid('bio')"
+                            ></textarea>
+                            <div class="form-text text-end">{{ form.controls.bio.value.length }}/200</div>
+                            @if (isInvalid('bio')) {
+                                <div class="invalid-feedback d-block">Bio can have max 200 characters.</div>
+                            }
+                        </div>
+                    </div>
+
+                    @if (errorMessage) {
+                        <div class="alert alert-danger mt-3 mb-0" role="alert">{{ errorMessage }}</div>
+                    }
+
+                    <div class="d-flex gap-2 mt-4">
+                        <a routerLink="/profile" class="btn btn-cancel flex-fill">Cancel</a>
+                        <button type="submit" class="btn btn-save flex-fill" [disabled]="!hasChanges">
+                            Save changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

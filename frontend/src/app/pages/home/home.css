@@ -171,3 +171,26 @@
     padding-bottom: 0;
   }
 }
+
+.recipe-card-link {
+  color: inherit;
+  display: block;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.recipe-card-link .recipe-card {
+  height: 100%;
+  transition: box-shadow 150ms ease, transform 150ms ease;
+}
+
+.recipe-card-link:hover .recipe-card {
+  box-shadow: 0 0.5rem 1rem rgb(59 40 27 / 12%);
+  transform: translateY(-2px);
+}
+
+.recipe-card-link:focus-visible {
+  border-radius: calc(var(--radius) * 1.5);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}

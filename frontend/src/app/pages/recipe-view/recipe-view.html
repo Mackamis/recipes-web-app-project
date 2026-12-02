@@ -1,0 +1,170 @@
+<article class="recipe-view">
+
+    <div class="recipe-view__topbar d-flex align-items-center gap-3">
+        <button type="button" class="btn recipe-view__back" (click)="goBack()" aria-label="Go back">
+            &larr;
+        </button>
+                <span class="recipe-view__topbar-title">Recipe</span>
+
+        <!-- dugmad za autora recepta -->
+        @if (canManage) {
+            <div class="ms-auto d-flex gap-2">
+                <a [routerLink]="['/recipes', recipe.id, 'edit']" class="btn btn-sm recipe-view__action">Edit</a>
+                <button type="button" class="btn btn-sm recipe-view__action" (click)="showDeleteDialog.set(true)">
+                    Delete
+                </button>
+            </div>
+        }
+    </div>
+
+    <!-- Greska pri brisanju (Bootstrap: alert alert-danger) -->
+    @if (deleteError()) {
+        <div class="alert alert-danger m-4 mb-0" role="alert">{{ deleteError() }}</div>
+    }
+
+    <div class="row g-4 recipe-view__content">
+
+        <div class="col-12 col-lg-5">
+
+            <div class="recipe-view__image position-relative">
+                <img [src]="recipe.imageUrl" [alt]="recipe.name" class="w-100 rounded-4" />
+                <button
+                    type="button"
+                    class="btn recipe-view__heart position-absolute"
+                    [class.recipe-view__heart--active]="isSaved()"
+                    (click)="toggleSaved()"
+                    [attr.aria-pressed]="isSaved()"
+                    [attr.aria-label]="isSaved() ? 'Remove from favourites' : 'Add to favourites'"
+                >
+                    {{ isSaved() ? '♥' : '♡' }}
+                </button>
+            </div>
+
+            <p class="recipe-view__eyebrow mt-3 mb-1">{{ recipe.mealType }}</p>
+            <h1 class="recipe-view__title mb-2">{{ recipe.name }}</h1>
+            <p class="recipe-view__description mb-2">{{ recipe.description }}</p>
+            <p class="recipe-view__author mb-3">by {{ recipe.author }}</p>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge rounded-pill recipe-view__tag">{{ recipe.dishType }}</span>
+                <span class="badge rounded-pill recipe-view__tag">{{ recipe.dietType }}</span>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <div class="card recipe-view__card text-center h-100">
+                        <div class="card-body py-3">
+                            <div class="recipe-view__stat">{{ recipe.time }} min</div>
+                            <div class="recipe-view__muted">Preparation time</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="card recipe-view__card text-center h-100">
+                        <div class="card-body py-3">
+                            <div class="recipe-view__stat">{{ recipe.steps.length }}</div>
+                            <div class="recipe-view__muted">Steps</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (recipe.allergens.length > 0) {
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                    <span class="recipe-view__muted">Contains:</span>
+                    @for (allergen of recipe.allergens; track allergen) {
+                        <span class="badge rounded-pill recipe-view__allergen">{{ allergen }}</span>
+                    }
+                </div>
+            }
+
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h2 class="recipe-view__section-title mb-0">Ingredients</h2>
+
+                <div class="btn-group btn-group-sm recipe-view__servings" role="group" aria-label="Number of servings">
+                    <button type="button" class="btn" (click)="decreaseServings()" [disabled]="!canDecrease" aria-label="Fewer servings">−</button>
+                    <span class="btn disabled recipe-view__servings-label">Serves {{ servings() }}</span>
+                    <button type="button" class="btn" (click)="increaseServings()" [disabled]="!canIncrease" aria-label="More servings">+</button>
+                </div>
+            </div>
+            <p class="recipe-view__subtitle mb-2">Everything you'll need</p>
+
+            <ul class="list-group list-group-flush recipe-view__ingredients mb-4">
+                @for (ingredient of scaledIngredients(); track $index) {
+                    <li class="list-group-item px-0">
+                        <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                [id]="'ingredient-' + $index"
+                                [checked]="checkedIngredients().has($index)"
+                                (change)="toggleIngredient($index)"
+                            />
+                            <label
+                                class="form-check-label"
+                                [for]="'ingredient-' + $index"
+                                [class.text-decoration-line-through]="checkedIngredients().has($index)"
+                            >
+                                {{ ingredient }}
+                            </label>
+                        </div>
+                    </li>
+                }
+            </ul>
+
+            @if (recipe.origin || recipe.story) {
+                <h2 class="recipe-view__section-title mb-2">A little background</h2>
+                <div class="card recipe-view__card mb-4">
+                    <div class="card-body">
+                        @if (recipe.origin) {
+                            <p class="mb-2"><span class="recipe-view__muted">Origin:</span> {{ recipe.origin }}</p>
+                        }
+                        @if (recipe.story) {
+                            <p class="mb-0 fst-italic">{{ recipe.story }}</p>
+                        }
+                    </div>
+                </div>
+            }
+            
+            <button type="button" class="btn recipe-view__save w-100" (click)="toggleSaved()">
+                {{ isSaved() ? 'Saved ♥' : 'Save recipe' }}
+            </button>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <section class="card recipe-view__steps-panel" aria-labelledby="stepsTitle">
+                <div class="recipe-view__steps-header">
+                    <h2 id="stepsTitle" class="recipe-view__section-title mb-0">Let's get cooking</h2>
+                    <p class="recipe-view__subtitle mb-0">{{ recipe.steps.length }} steps · {{ recipe.time }} min</p>
+                </div>
+
+                <div class="recipe-view__steps-scroll">
+                    <ol class="list-unstyled mb-0">
+                        @for (step of recipe.steps; track $index) {
+                            <li class="d-flex gap-3 recipe-view__step">
+                                <span class="recipe-view__step-number rounded d-flex align-items-center justify-content-center flex-shrink-0">
+                                    {{ $index + 1 }}
+                                </span>
+                                <div>
+                                    <h3 class="recipe-view__step-title mb-1">{{ step.title }}</h3>
+                                    <p class="recipe-view__step-text mb-0">{{ step.description }}</p>
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                </div>
+            </section>
+        </div>
+    </div>
+</article>
+
+@if (showDeleteDialog()) {
+    <app-confirm-dialog
+        title="Delete recipe?"
+        message="This recipe will be permanently deleted. This can't be undone."
+        confirmLabel="Delete"
+        [danger]="true"
+        (confirmed)="confirmDelete()"
+        (cancelled)="showDeleteDialog.set(false)"
+    />
+}

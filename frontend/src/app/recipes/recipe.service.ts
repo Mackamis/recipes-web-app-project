@@ -1,9 +1,24 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { Recipe } from './recipe.model';
+import {
+  ALLERGENS,
+  DIET_TYPES,
+  DISH_TYPES,
+  INGREDIENT_OPTIONS,
+  MEAL_TYPES,
+  NewRecipe,
+  RecipeDetails,
+  SavedRecipe,
+  labelOf,
+} from './recipe-details.model';
+
+const RECIPES_KEY = 'recipes';
+const RECIPE_DETAILS_KEY = 'recipeDetails';
+const ADDED_RECIPES_KEY = 'addedRecipes';
 
 @Injectable({ providedIn: 'root' })
 export class RecipeService {
-  private readonly recipes: Recipe[] = [
+  private readonly initialRecipes: Recipe[] = [
     {
       id: 'roasted-tomato-orzo',
       name: 'Roasted tomato orzo',
@@ -96,6 +111,75 @@ export class RecipeService {
     },
   ];
 
+  private readonly mockRecipeDetails: RecipeDetails = {
+    id: 'chicken-strips',
+    name: 'Chicken strips',
+    description: 'Golden, crunchy chicken with a tender middle. An easy homemade favorite for any day.',
+    author: 'Pera Peric',
+    mealType: 'Mains',
+    dishType: 'Meat dish',
+    dietType: 'Non-fasting',
+    allergens: ['Gluten', 'Eggs'],
+    servings: 2,
+    time: 45,
+    imageUrl: 'https://unsplash.com/photos/NbXjZomyNEM/download?w=800',
+    ingredients: [
+      { amount: 400, unit: 'g', name: 'chicken breast, cut into strips' },
+      { amount: 60, unit: 'g', name: 'plain flour' },
+      { amount: 2, unit: '', name: 'eggs, beaten' },
+      { amount: 100, unit: 'g', name: 'panko breadcrumbs' },
+      { amount: 1, unit: 'tsp', name: 'smoked paprika' },
+      { amount: 0.5, unit: 'tsp', name: 'salt' },
+      // amount: null -> kolicina nije navedena ("po ukusu")
+      { amount: null, unit: '', name: 'a pinch of black pepper' },
+      { amount: 2, unit: 'tbsp', name: 'olive oil' },
+    ],
+    steps: [
+      {
+        title: 'Prep the chicken',
+        description: 'Heat the oven to 200°C (180°C fan). Line a tray. Pat the chicken dry and cut into even strips.',
+      },
+      {
+        title: 'Coat for crunch',
+        description:
+          'Put flour, beaten eggs, and panko in separate bowls. Mix paprika, salt, and pepper into the panko. Dip each strip in flour, egg, then panko.',
+      },
+      {
+        title: 'Bake until golden',
+        description:
+          'Place on the tray and drizzle with oil. Bake for 25–30 min, turning halfway. The thickest part must reach 74°C.',
+      },
+      {
+        title: 'Serve and enjoy',
+        description: 'Serve hot with your favorite dip and a fresh salad. Add fries for a comforting homemade meal.',
+      },
+    ],
+    origin: 'Novi Sad, Serbia',
+    story: 'A weeknight favorite in our house: crunchy like takeaway, but baked at home.',
+    grade: null,
+  };
+
+  private readonly recipes = signal<Recipe[]>(
+    this.loadFromStorage(RECIPES_KEY, this.initialRecipes),
+  );
+
+  private readonly recipeDetails: RecipeDetails[] = this.loadFromStorage(RECIPE_DETAILS_KEY, [
+    this.mockRecipeDetails,
+  ]);
+
+  private readonly addedRecipes = signal<SavedRecipe[]>(
+    this.loadFromStorage(ADDED_RECIPES_KEY, []),
+  );
+
+  readonly myRecipes = this.addedRecipes.asReadonly();
+
+  private readonly allCards = computed<Recipe[]>(() => [
+    ...this.recipes(),
+    ...this.addedRecipes()
+      .filter(recipe => recipe.status === 'PUBLISHED')
+      .map(recipe => this.toCard(recipe)),
+  ]);
+
   private readonly pantryRecipeIds = new Set([
     'crispy-chickpea-bowls',
     'fridge-raid-fried-rice',
@@ -103,18 +187,155 @@ export class RecipeService {
   ]);
 
   getLatestRecipes(limit = 3): readonly Recipe[] {
-    return [...this.recipes]
+    return [...this.allCards()]
       .sort((left, right) => Date.parse(right.releaseDate) - Date.parse(left.releaseDate))
       .slice(0, limit);
   }
 
   getPopularRecipes(limit = 3): readonly Recipe[] {
-    return [...this.recipes]
+    return [...this.allCards()]
       .sort((left, right) => right.grade - left.grade)
       .slice(0, limit);
   }
 
   getPantryRecipes(): readonly Recipe[] {
-    return this.recipes.filter(recipe => this.pantryRecipeIds.has(recipe.id));
+    return this.allCards().filter(recipe => this.pantryRecipeIds.has(recipe.id));
+  }
+
+  getRecipeDetails(id: string): RecipeDetails {
+    const added = this.addedRecipes().find(recipe => recipe.id === id);
+    if (added) {
+      return this.toDetails(added);
+    }
+    const found = this.recipeDetails.find(recipe => recipe.id === id);
+    return found ?? { ...this.mockRecipeDetails, id };
+  }
+
+  addRecipe(recipe: NewRecipe): SavedRecipe | null {
+    const saved: SavedRecipe = {
+      ...recipe,
+      id: crypto.randomUUID(),              // jedinstven id koji generise internet citac
+      createdAt: new Date().toISOString(),
+    };
+
+    const next = [...this.addedRecipes(), saved];
+
+    if (!this.saveToStorage(ADDED_RECIPES_KEY, next)) {
+      return null;
+    }
+    this.addedRecipes.set(next);
+    return saved;
+  }
+
+  isOwnedBy(id: string, username: string | undefined): boolean {
+    if (!username) return false;
+    return this.addedRecipes().some(recipe => recipe.id === id && recipe.authorUsername === username);
+  }
+
+  getOwnRecipe(id: string, username: string | undefined): SavedRecipe | undefined {
+    return this.addedRecipes().find(recipe => recipe.id === id && recipe.authorUsername === username);
+  }
+
+  updateRecipe(id: string, changes: NewRecipe, username: string | undefined): string | null {
+    const current = this.getOwnRecipe(id, username);
+    if (!current) {
+      return 'You can only edit your own recipes.';
+    }
+
+    const updated: SavedRecipe = {
+      ...changes,
+      id: current.id,
+      createdAt: current.createdAt,
+      author: current.author,
+      authorUsername: current.authorUsername,
+    };
+
+    const next = this.addedRecipes().map(recipe => (recipe.id === id ? updated : recipe));
+    if (!this.saveToStorage(ADDED_RECIPES_KEY, next)) {
+      return 'Your changes could not be saved because browser storage is full. Try fewer or smaller photos.';
+    }
+    this.addedRecipes.set(next);
+    return null;
+  }
+
+  deleteRecipe(id: string, username: string | undefined): string | null {
+    if (!this.isOwnedBy(id, username)) {
+      return 'You can only delete your own recipes.';
+    }
+
+    const next = this.addedRecipes().filter(recipe => recipe.id !== id);
+    if (!this.saveToStorage(ADDED_RECIPES_KEY, next)) {
+      return 'The recipe could not be deleted. Please try again.';
+    }
+    this.addedRecipes.set(next);
+    return null;
+  }
+
+  private toCard(recipe: SavedRecipe): Recipe {
+    return {
+      id: recipe.id,
+      name: recipe.name,
+      description: this.shortText(recipe.story),
+      time: recipe.time ?? 0,
+      category: labelOf(MEAL_TYPES, recipe.mealType),
+      imageUrl: recipe.coverImage ?? '',
+      releaseDate: recipe.createdAt,
+      grade: 0,
+    };
+  }
+
+  private toDetails(recipe: SavedRecipe): RecipeDetails {
+    return {
+      id: recipe.id,
+      name: recipe.name,
+      description: this.shortText(recipe.story),
+      author: recipe.author,
+      mealType: labelOf(MEAL_TYPES, recipe.mealType),
+      dishType: labelOf(DISH_TYPES, recipe.dishType),
+      dietType: labelOf(DIET_TYPES, recipe.dietType),
+      allergens: recipe.allergens.map(value => labelOf(ALLERGENS, value)),
+      servings: recipe.servings ?? 1,
+      time: recipe.time ?? 0,
+      imageUrl: recipe.coverImage ?? '',
+      ingredients: recipe.ingredients.map(item => ({
+        amount: item.amount,
+        unit: item.amount === null || item.unit === 'piece' ? '' : item.unit,
+        name:
+          item.amount === null
+            ? `${labelOf(INGREDIENT_OPTIONS, item.ingredient)}, to taste`
+            : labelOf(INGREDIENT_OPTIONS, item.ingredient),
+      })),
+      steps: recipe.steps,
+      origin: recipe.origin,
+      story: recipe.story,
+      grade: null,
+    };
+  }
+
+  private shortText(text: string, max = 120): string {
+    return text.length > max ? text.slice(0, max).trimEnd() + '…' : text;
+  }
+
+  private loadFromStorage<T>(key: string, initial: T[]): T[] {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        return JSON.parse(raw) as T[];
+      }
+    } catch {
+      return initial;
+    }
+    this.saveToStorage(key, initial);
+    return initial;
+  }
+
+  private saveToStorage<T>(key: string, items: T[]): boolean {
+    try {
+      localStorage.setItem(key, JSON.stringify(items));
+      return true;
+    } catch {
+      console.warn(`Could not save "${key}" to localStorage (storage may be full).`);
+      return false;
+    }
   }
 }

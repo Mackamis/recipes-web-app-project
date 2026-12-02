@@ -1,0 +1,474 @@
+<div class="add-recipe">
+
+    <div class="add-recipe__topbar d-flex align-items-center gap-3">
+        <button type="button" class="btn add-recipe__back" (click)="goBack()" aria-label="Go back">&larr;</button>
+        <span class="add-recipe__topbar-title">{{ isEdit ? 'Edit recipe' : 'Add recipe' }}</span>
+    </div>
+
+    <div class="add-recipe__content">
+        @if (isEdit) {
+            <h1 class="add-recipe__title mb-1">Polish your recipe.</h1>
+            <p class="add-recipe__muted mb-4">Change anything you like, then save your changes.</p>
+        } @else {
+            <h1 class="add-recipe__title mb-1">Share something delicious.</h1>
+            <p class="add-recipe__muted mb-4">Bring your favourite recipe to the table.</p>
+        }
+
+        <form [formGroup]="form" novalidate>
+
+            <h2 class="add-recipe__section mb-2">Cover photo</h2>
+
+            <input
+                #coverInput
+                id="coverPhoto"
+                type="file"
+                accept="image/*"
+                class="visually-hidden"
+                (change)="onCoverSelected($event)"
+            />
+
+            @if (coverImage) {
+                <div class="position-relative mb-1">
+                    <img [src]="coverImage" alt="Cover photo preview" class="add-recipe__cover-preview w-100 rounded-3" />
+                    <div class="d-flex gap-2 mt-2">
+                        <label for="coverPhoto" class="btn btn-sm add-recipe__btn-light">Change photo</label>
+                        <button type="button" class="btn btn-sm btn-link add-recipe__link p-0" (click)="removeCover(coverInput)">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            } @else {
+                <label
+                    for="coverPhoto"
+                    class="add-recipe__cover d-flex flex-column align-items-center justify-content-center text-center rounded-3"
+                    [class.add-recipe__cover--invalid]="showCoverRequired || coverError"
+                >
+                    <span class="add-recipe__cover-plus">+</span>
+                    <span class="add-recipe__cover-title">Add cover photo</span>
+                    <span class="add-recipe__muted small">Choose the main photo for your recipe</span>
+                </label>
+            }
+            @if (coverError) {
+                <div class="invalid-feedback d-block">{{ coverError }}</div>
+            } @else if (showCoverRequired) {
+                <div class="invalid-feedback d-block">Add a cover photo to publish your recipe.</div>
+            }
+
+            <h2 class="add-recipe__section mt-4 mb-2">Recipe details</h2>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label for="name" class="form-label">Recipe name *</label>
+                    <input
+                        id="name"
+                        class="form-control"
+                        formControlName="name"
+                        placeholder="e.g. Homemade chicken strips"
+                        [class.is-invalid]="isInvalid('name')"
+                    />
+                    @if (isInvalid('name')) {
+                        <div class="invalid-feedback d-block">
+                            @if (hasError('name', 'required')) { Enter a recipe name. }
+                            @if (hasError('name', 'maxlength')) { Max 100 characters. }
+                        </div>
+                    }
+                </div>
+
+                <div class="col-12">
+                    <label for="author" class="form-label">Author</label>
+                    <input id="author" class="form-control" [value]="author()" readonly tabindex="-1" />
+                </div>
+
+                <div class="col-6">
+                    <label for="servings" class="form-label">Portions *</label>
+                    <input
+                        id="servings"
+                        type="number"
+                        min="1"
+                        max="50"
+                        class="form-control"
+                        formControlName="servings"
+                        placeholder="2"
+                        [class.is-invalid]="isInvalid('servings')"
+                    />
+                    @if (isInvalid('servings')) {
+                        <div class="invalid-feedback d-block">
+                            @if (hasError('servings', 'required')) { Enter number of portions. }
+                            @if (hasError('servings', 'min') || hasError('servings', 'max')) { Between 1 and 50. }
+                        </div>
+                    }
+                </div>
+
+                <div class="col-6">
+                    <label for="time" class="form-label">Preparation time *</label>
+                    <div class="input-group">
+                        <input
+                            id="time"
+                            type="number"
+                            min="1"
+                            class="form-control"
+                            formControlName="time"
+                            placeholder="45"
+                            [class.is-invalid]="isInvalid('time')"
+                        />
+                        <span class="input-group-text">min</span>
+                    </div>
+                    @if (isInvalid('time')) {
+                        <div class="invalid-feedback d-block">
+                            @if (hasError('time', 'required')) { Enter preparation time. }
+                            @if (hasError('time', 'min') || hasError('time', 'max')) { Between 1 and 1440 minutes. }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <h2 class="add-recipe__section mt-4 mb-2">Recipe categories</h2>
+
+            <div class="row g-3">
+                <div class="col-6">
+                    <label for="mealType" class="form-label">Meal type *</label>
+                    <select id="mealType" class="form-select" formControlName="mealType" [class.is-invalid]="isInvalid('mealType')">
+                        <option value="" disabled>Select meal</option>
+                        @for (option of mealTypes; track option.value) {
+                            <option [value]="option.value">{{ option.label }}</option>
+                        }
+                    </select>
+                    @if (isInvalid('mealType')) {
+                        <div class="invalid-feedback d-block">Choose a meal type.</div>
+                    }
+                </div>
+
+                <div class="col-6">
+                    <label for="dishType" class="form-label">Dish type *</label>
+                    <select id="dishType" class="form-select" formControlName="dishType" [class.is-invalid]="isInvalid('dishType')">
+                        <option value="" disabled>Select dish</option>
+                        @for (option of dishTypes; track option.value) {
+                            <option [value]="option.value">{{ option.label }}</option>
+                        }
+                    </select>
+                    @if (isInvalid('dishType')) {
+                        <div class="invalid-feedback d-block">Choose a dish type.</div>
+                    }
+                </div>
+
+                <div class="col-12">
+                    <label for="dietType" class="form-label">Diet type *</label>
+                    <select id="dietType" class="form-select" formControlName="dietType" [class.is-invalid]="isInvalid('dietType')">
+                        <option value="" disabled>Select diet type</option>
+                        @for (option of dietTypes; track option.value) {
+                            <option [value]="option.value">{{ option.label }}</option>
+                        }
+                    </select>
+                    @if (isInvalid('dietType')) {
+                        <div class="invalid-feedback d-block">Choose a diet type.</div>
+                    }
+                </div>
+
+                <div class="col-12">
+                    <label id="allergensLabel" class="form-label">Allergens</label>
+                    <div class="dropdown">
+                        <button
+                            type="button"
+                            class="form-select text-start text-truncate"
+                            aria-labelledby="allergensLabel"
+                            [attr.aria-expanded]="openDropdown === 'allergens'"
+                            (click)="toggleDropdown('allergens', $event)"
+                        >
+                            {{ selectedSummary('allergens', allergenOptions, 'Select all that apply') }}
+                        </button>
+                        <div
+                            class="dropdown-menu w-100 add-recipe__menu"
+                            [class.show]="openDropdown === 'allergens'"
+                            (click)="$event.stopPropagation()"
+                        >
+                            @for (option of allergenOptions; track option.value) {
+                                <div class="dropdown-item">
+                                    <div class="form-check mb-0">
+                                        <input
+                                            class="form-check-input"
+                                            type="checkbox"
+                                            [id]="'allergen-' + option.value"
+                                            [checked]="isSelected('allergens', option.value)"
+                                            (change)="toggleOption('allergens', option.value)"
+                                        />
+                                        <label class="form-check-label w-100" [for]="'allergen-' + option.value">{{ option.label }}</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-baseline mt-4 mb-1">
+                <h2 class="add-recipe__section mb-0">Ingredients</h2>
+                <span class="add-recipe__muted small">{{ ingredients.length }}/{{ maxIngredients }}</span>
+            </div>
+            <p class="add-recipe__muted small mb-2">
+                Choose an ingredient and how much of it you need. Leave the amount empty for "to taste".
+            </p>
+
+            <div formArrayName="ingredients" class="d-grid gap-2">
+                @for (row of ingredients.controls; track row; let i = $index) {
+                    <div class="add-recipe__ingredient row g-2 align-items-start" [formGroupName]="i">
+                        <div class="col-12 col-sm-6">
+                            <label class="visually-hidden" [for]="'ingredientName' + i">Ingredient {{ i + 1 }}</label>
+                            <select
+                                [id]="'ingredientName' + i"
+                                class="form-select"
+                                formControlName="ingredient"
+                                [class.is-invalid]="isIngredientInvalid(i, 'ingredient')"
+                            >
+                                <option value="" disabled>Choose ingredient</option>
+                                @for (option of ingredientOptions; track option.value) {
+                                    <option [value]="option.value">{{ option.label }}</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-5 col-sm-3">
+                            <label class="visually-hidden" [for]="'ingredientAmount' + i">Amount</label>
+                            <input
+                                [id]="'ingredientAmount' + i"
+                                type="number"
+                                min="0"
+                                step="any"
+                                class="form-control"
+                                formControlName="amount"
+                                placeholder="Amount"
+                                [class.is-invalid]="isIngredientInvalid(i, 'amount')"
+                            />
+                        </div>
+
+                        <div class="col-5 col-sm-2">
+                            <label class="visually-hidden" [for]="'ingredientUnit' + i">Unit</label>
+                            <select [id]="'ingredientUnit' + i" class="form-select" formControlName="unit">
+                                @for (unit of units; track unit.value) {
+                                    <option [value]="unit.value">{{ unit.label }}</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-2 col-sm-1 d-flex align-items-center justify-content-center add-recipe__ingredient-remove">
+                            @if (ingredients.length > 1) {
+                                <button
+                                    type="button"
+                                    class="btn-close"
+                                    [attr.aria-label]="'Remove ingredient ' + (i + 1)"
+                                    (click)="removeIngredient(i)"
+                                ></button>
+                            }
+                        </div>
+
+                        @if (isIngredientInvalid(i, 'ingredient')) {
+                            <div class="col-12 invalid-feedback d-block mt-0">Choose an ingredient.</div>
+                        }
+                        @if (isIngredientInvalid(i, 'amount')) {
+                            <div class="col-12 invalid-feedback d-block mt-0">Amount must be greater than 0.</div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <button
+                type="button"
+                class="btn add-recipe__btn-light w-100 mt-3"
+                (click)="addIngredient()"
+                [disabled]="ingredients.length >= maxIngredients"
+            >
+                + Add ingredient
+            </button>
+
+            <div class="d-flex justify-content-between align-items-baseline mt-4 mb-1">
+                <h2 class="add-recipe__section mb-0">Preparation steps</h2>
+                <span class="add-recipe__muted small">{{ steps.length }}/{{ maxSteps }}</span>
+            </div>
+            <p class="add-recipe__muted small mb-2">Describe how to make your recipe, step by step.</p>
+
+            <div formArrayName="steps" class="d-grid gap-3">
+                @for (step of steps.controls; track step; let i = $index) {
+                    <div class="card add-recipe__step" [formGroupName]="i">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="add-recipe__step-number rounded d-flex align-items-center justify-content-center">{{ i + 1 }}</span>
+                                @if (steps.length > 1) {
+                                    <button type="button" class="btn btn-sm btn-link add-recipe__link p-0" (click)="removeStep(i)">
+                                        Remove step
+                                    </button>
+                                }
+                            </div>
+
+                            <label class="form-label" [for]="'stepTitle' + i">Title *</label>
+                            <input
+                                [id]="'stepTitle' + i"
+                                class="form-control mb-1"
+                                formControlName="title"
+                                placeholder="e.g. Prep the chicken"
+                                [class.is-invalid]="isStepInvalid(i, 'title')"
+                            />
+                            @if (isStepInvalid(i, 'title')) {
+                                <div class="invalid-feedback d-block mb-1">Enter a step title (max 80 characters).</div>
+                            }
+
+                            <label class="form-label mt-2" [for]="'stepDescription' + i">Instructions *</label>
+                            <textarea
+                                [id]="'stepDescription' + i"
+                                class="form-control"
+                                rows="3"
+                                formControlName="description"
+                                placeholder="What should the cook do in this step?"
+                                [class.is-invalid]="isStepInvalid(i, 'description')"
+                            ></textarea>
+                            @if (isStepInvalid(i, 'description')) {
+                                <div class="invalid-feedback d-block">Describe this step (max 500 characters).</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <button
+                type="button"
+                class="btn add-recipe__btn-light w-100 mt-3"
+                (click)="addStep()"
+                [disabled]="steps.length >= maxSteps"
+            >
+                + Add step
+            </button>
+
+            <h2 class="add-recipe__section mt-4 mb-2">A little background</h2>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label for="origin" class="form-label">Origin</label>
+                    <input
+                        id="origin"
+                        class="form-control"
+                        formControlName="origin"
+                        placeholder="e.g. Serbia"
+                        [class.is-invalid]="isInvalid('origin')"
+                    />
+                    @if (isInvalid('origin')) {
+                        <div class="invalid-feedback d-block">Max 100 characters.</div>
+                    }
+                </div>
+
+                <div class="col-12">
+                    <label for="story" class="form-label">Story</label>
+                    <textarea
+                        id="story"
+                        class="form-control"
+                        rows="4"
+                        formControlName="story"
+                        placeholder="What makes this recipe special? Share the story behind it."
+                        [class.is-invalid]="isInvalid('story')"
+                    ></textarea>
+                    <div class="form-text text-end">{{ form.controls.story.value.length }}/1000</div>
+                    @if (isInvalid('story')) {
+                        <div class="invalid-feedback d-block">Story can have max 1000 characters.</div>
+                    }
+                </div>
+            </div>
+
+            <h2 class="add-recipe__section mt-4 mb-2">More to share</h2>
+
+            <label class="form-label" for="additionalPhotos">Additional photos</label>
+            <input
+                id="additionalPhotos"
+                type="file"
+                accept="image/*"
+                multiple
+                class="visually-hidden"
+                (change)="onAdditionalSelected($event)"
+            />
+            <label for="additionalPhotos" class="btn add-recipe__btn-light w-100">+ Add photos</label>
+            @if (additionalError) {
+                <div class="invalid-feedback d-block">{{ additionalError }}</div>
+            } @else {
+                <div class="form-text">Add more photos of your dish or preparation.</div>
+            }
+
+            @if (additionalImages.length > 0) {
+                <div class="row g-2 mt-1">
+                    @for (image of additionalImages; track $index) {
+                        <div class="col-4 position-relative">
+                            <img [src]="image" alt="Additional photo" class="add-recipe__thumb w-100 rounded-3" />
+                            <button
+                                type="button"
+                                class="btn-close add-recipe__thumb-close position-absolute"
+                                aria-label="Remove photo"
+                                (click)="removeAdditional($index)"
+                            ></button>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="mt-3">
+                <label for="videoPath" class="form-label">Video path</label>
+                <input
+                    id="videoPath"
+                    class="form-control"
+                    formControlName="videoPath"
+                    placeholder="Paste a video URL or path"
+                    [class.is-invalid]="isInvalid('videoPath')"
+                />
+                @if (isInvalid('videoPath')) {
+                    <div class="invalid-feedback d-block">Max 300 characters.</div>
+                }
+            </div>
+
+            <div class="alert add-recipe__rating mt-4 mb-4" role="note">
+                <strong>Rating · Not rated yet</strong>
+                <div class="small">Your rating will appear once people review your recipe.</div>
+            </div>
+
+            @if (successMessage) {
+                <div class="alert alert-success" role="status">{{ successMessage }}</div>
+            }
+
+            @if (errorMessage) {
+                <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+            }
+
+            @if (submitted && (form.invalid || !coverImage)) {
+                <div class="alert alert-danger" role="alert">Please fix the highlighted fields before publishing.</div>
+            }
+
+            <div class="d-grid gap-2">
+                <button type="button" class="btn add-recipe__publish" (click)="publish()">
+                    {{ isEdit && wasPublished ? 'Save changes' : 'Publish recipe' }}
+                </button>
+                @if (!wasPublished) {
+                    <button type="button" class="btn add-recipe__btn-light" (click)="saveDraft()">Save draft</button>
+                }
+                @if (isEdit) {
+                    <button type="button" class="btn btn-outline-danger add-recipe__delete" (click)="requestDelete()">
+                        Delete recipe
+                    </button>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- dijalozi za potvrdu -->
+@if (confirmAction === 'save') {
+    <app-confirm-dialog
+        title="Save changes?"
+        message="Your recipe will be updated with the changes you made."
+        confirmLabel="Save changes"
+        (confirmed)="confirmSave()"
+        (cancelled)="closeDialog()"
+    />
+}
+@if (confirmAction === 'delete') {
+    <app-confirm-dialog
+        title="Delete recipe?"
+        message="This recipe will be permanently deleted. This can't be undone."
+        confirmLabel="Delete"
+        [danger]="true"
+        (confirmed)="confirmDelete()"
+        (cancelled)="closeDialog()"
+    />
+}

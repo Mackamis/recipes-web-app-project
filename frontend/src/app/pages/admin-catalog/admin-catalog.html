@@ -1,0 +1,172 @@
+<div class="admin-page">
+  <section class="admin-heading" aria-labelledby="admin-title">
+    <div>
+      <p class="admin-eyebrow">ADMINISTRATION</p>
+      <h1 id="admin-title">Catalog management</h1>
+      <p class="admin-intro">Manage the shared types, food categories and allergens used throughout Recipes.</p>
+    </div>
+    <span class="admin-role"><span class="admin-role__dot"></span> Administrator</span>
+  </section>
+
+  <nav class="catalog-tabs" aria-label="Catalog sections">
+    @for (item of sections; track item.key) {
+      <button
+        type="button"
+        class="catalog-tab"
+        [class.catalog-tab--active]="activeKey === item.key"
+        [attr.aria-current]="activeKey === item.key ? 'page' : null"
+        (click)="selectSection(item.key)"
+      >
+        {{ item.label }}
+        <span class="catalog-tab__count">{{ catalogServiceCount(item.key) }}</span>
+      </button>
+    }
+  </nav>
+
+  <section class="management-card" aria-labelledby="section-title">
+    <div class="management-card__header">
+      <div>
+        <h2 id="section-title">{{ section.title }}</h2>
+        <p>{{ section.description }}</p>
+      </div>
+      <span class="item-count">{{ filteredItems.length }} {{ filteredItems.length === 1 ? 'item' : 'items' }}</span>
+    </div>
+
+    <div class="catalog-toolbar">
+      <label class="search-field">
+        <span class="visually-hidden">Search {{ section.title.toLowerCase() }}</span>
+        <span class="search-field__icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          class="form-control"
+          [placeholder]="'Search ' + section.title.toLowerCase() + '...'"
+          [value]="searchTerm"
+          (input)="onSearch($any($event.target).value)"
+        />
+      </label>
+      <button type="button" class="btn btn-add" (click)="openCreateForm()">
+        <span aria-hidden="true">＋</span> Add item
+      </button>
+    </div>
+
+    @if (editorOpen) {
+      <form class="entry-editor" (ngSubmit)="saveEntry()" #entryForm="ngForm">
+        <div class="entry-editor__heading">
+          <div>
+            <h3>{{ editingId ? 'Edit item' : 'Add new item' }}</h3>
+            <p>Changes are saved to the application catalog.</p>
+          </div>
+          <button type="button" class="icon-button" aria-label="Close form" (click)="closeEditor()">×</button>
+        </div>
+
+        <div class="entry-editor__fields">
+          <label class="editor-field">
+            <span>Name <span class="required-mark">*</span></span>
+            <input
+              class="form-control"
+              type="text"
+              name="entryName"
+              [(ngModel)]="entryName"
+              maxlength="60"
+              required
+              placeholder="Enter a name"
+            />
+          </label>
+          <label class="editor-field">
+            <span>Description <span class="optional-label">(optional)</span></span>
+            <textarea
+              class="form-control"
+              name="entryDescription"
+              [(ngModel)]="entryDescription"
+              maxlength="180"
+              rows="2"
+              placeholder="Add a short explanation"
+            ></textarea>
+          </label>
+        </div>
+
+        @if (formError) {
+          <p class="form-error" role="alert">{{ formError }}</p>
+        }
+
+        <div class="entry-editor__actions">
+          <button type="button" class="btn btn-cancel" (click)="closeEditor()">Cancel</button>
+          <button type="submit" class="btn btn-save" [disabled]="!entryForm.valid">
+            {{ editingId ? 'Save changes' : 'Add item' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (successMessage) {
+      <div class="success-message" role="status">{{ successMessage }}</div>
+    }
+
+    <div class="table-responsive catalog-table-wrap">
+      <table class="table catalog-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col" class="number-column">#</th>
+            <th scope="col">
+              <button type="button" class="sort-button" (click)="toggleSort()">
+                Name <span aria-hidden="true">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
+              </button>
+            </th>
+            <th scope="col">Description</th>
+            <th scope="col" class="actions-column">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of paginatedItems; track item.id; let index = $index) {
+            <tr>
+              <td class="number-column">{{ (currentPage - 1) * pageSize + index + 1 }}</td>
+              <td class="item-name">{{ item.name }}</td>
+              <td class="item-description">{{ item.description || '—' }}</td>
+              <td class="actions-column">
+                @if (pendingDeleteId === item.id) {
+                  <div class="delete-confirm" role="group" [attr.aria-label]="'Confirm deleting ' + item.name">
+                    <span>Delete?</span>
+                    <button type="button" class="text-action text-action--danger" (click)="deleteEntry(item)">Yes</button>
+                    <button type="button" class="text-action" (click)="cancelDelete()">No</button>
+                  </div>
+                } @else {
+                  <div class="row-actions">
+                    <button type="button" class="text-action" (click)="openEditForm(item)">Edit</button>
+                    <button type="button" class="text-action text-action--danger" (click)="askToDelete(item)">Delete</button>
+                  </div>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty-state">
+                <span class="empty-state__icon" aria-hidden="true">⌕</span>
+                <strong>No items found</strong>
+                <span>{{ searchTerm ? 'Try another search term.' : 'Add the first item to this section.' }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <p>Showing <strong>{{ firstVisibleItem }}–{{ lastVisibleItem }}</strong> of <strong>{{ filteredItems.length }}</strong></p>
+      <div class="table-footer__controls">
+        <label class="page-size-control">
+          <span>Rows</span>
+          <select class="form-select form-select-sm" [value]="pageSize" (change)="changePageSize(+$any($event.target).value)" aria-label="Rows per page">
+            <option value="5">5</option>
+            <option value="8">8</option>
+            <option value="15">15</option>
+          </select>
+        </label>
+        <div class="pagination-controls" aria-label="Table pagination">
+          <button type="button" class="page-button" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)" aria-label="Previous page">‹</button>
+          <span>Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
+          <button type="button" class="page-button" [disabled]="currentPage >= totalPages" (click)="changePage(currentPage + 1)" aria-label="Next page">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

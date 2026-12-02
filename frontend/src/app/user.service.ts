@@ -18,6 +18,8 @@ export const DIETARY_PREFERENCES: { value: DietaryPreference; label: string }[] 
     { value: 'LACTOSE_FREE', label: 'Lactose free' },
 ];
 
+export type UserRole = 'USER' | 'ADMIN';
+
 export interface User {
     fullName: string;
     username: string;
@@ -29,9 +31,10 @@ export interface User {
     profileImage: string | null;
     memberSince: string;
     password: string;
+    role?: UserRole;
 }
 
-export type NewUser = Omit<User, 'memberSince'>;
+export type NewUser = Omit<User, 'memberSince' | 'role'>;
 export type LoggedInUser = Omit<User, 'password'>;
 export type ProfileUpdate = Pick<User, 'region' | 'bio' | 'profileImage'>;
 const CURRENT_USER_KEY = 'currentUser';
@@ -41,6 +44,36 @@ const USERS_KEY = 'users';  // mock user database
 export class UserService {
     // mock user database
     private users: User[] = this.loadUsers();
+
+    constructor() {
+        let changed = false;
+        this.users = this.users.map(user => {
+            if (user.role) return user;
+            changed = true;
+            return { ...user, role: 'USER' as const };
+        });
+
+        // A predefined administrator account is available for the frontend demo
+        if (!this.users.some(user => user.role === 'ADMIN')) {
+            this.users.push({
+                fullName: 'Recipe Administrator',
+                username: 'recipes-admin',
+                email: 'admin@recipes.local',
+                phone: '',
+                region: 'Global',
+                dietaryPreference: 'NO_RESTRICTIONS',
+                bio: '',
+                profileImage: null,
+                memberSince: '2026-12-02T00:00:00.000Z',
+                password: 'Admin123!',
+                role: 'ADMIN',
+            });
+            changed = true;
+        }
+
+        if (changed) this.saveUsers();
+    }
+
     readonly currentUser = signal<LoggedInUser | null>(this.loadCurrentUser());
     register(user: NewUser): string | null {
         if (this.users.some(u => u.username === user.username)) {
@@ -50,7 +83,7 @@ export class UserService {
             return 'Email is already registered.';
         }
 
-        this.users.push({ ...user, memberSince: new Date().toISOString() });
+        this.users.push({ ...user, memberSince: new Date().toISOString(), role: 'USER' });
         this.saveUsers();
         return null;
     }
@@ -67,7 +100,7 @@ export class UserService {
             return 'Wrong username/email or password.';
         }
 
-        const { password: _password, ...publicUser } = user;
+        const { password: _password, ...publicUser } = user.role ? user : { ...user, role: 'USER' as const };
         try {
             localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(publicUser));
         } catch {
@@ -112,7 +145,7 @@ export class UserService {
             console.warn('Could not save users to localStorage (storage may be full).');
         }
     }
-    
+
     private loadUsers(): User[] {
         try {
             const raw = localStorage.getItem(USERS_KEY);
@@ -125,7 +158,9 @@ export class UserService {
     private loadCurrentUser(): LoggedInUser | null {
         try {
             const raw = localStorage.getItem(CURRENT_USER_KEY);
-            return raw ? (JSON.parse(raw) as LoggedInUser) : null;
+            if (!raw) return null;
+            const user = JSON.parse(raw) as LoggedInUser;
+            return { ...user, role: user.role ?? 'USER' };
         } catch {
             return null;
         }

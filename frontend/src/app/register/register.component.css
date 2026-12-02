@@ -1,0 +1,110 @@
+.register {
+    max-width: 40rem;
+    margin: var(--space-5) auto;
+    background: var(--color-amber-sky);
+    border-color: var(--color-golden-grass);
+    padding: 0;
+}
+
+.register h2 {
+    color: var(--color-text-muted);
+}
+
+.register-subtitle {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.register-section {
+    color: var(--color-text);
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-golden-grass);
+    padding-bottom: var(--space-1);
+}
+
+.register .form-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-1);
+}
+
+.register .form-control,
+.register .form-select,
+.register .input-group-text {
+    background-color: var(--color-card-cream);
+    border-color: var(--color-golden-grass);
+    color: var(--color-text);
+}
+
+.register .form-control[readonly] {
+    background-color: var(--color-dust);
+}
+
+.register .form-control:focus,
+.register .form-select:focus {
+    border-color: var(--color-ochre);
+    box-shadow: 0 0 0 0.2rem rgba(224, 149, 78, 0.35);
+}
+
+.register .form-control.is-invalid,
+.register .form-select.is-invalid {
+    border-color: var(--color-danger);
+}
+
+.register .form-text {
+    color: var(--color-text-muted);
+}
+
+.register-avatar {
+    width: 5rem;
+    height: 5rem;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid var(--color-golden-grass);
+}
+
+.register-avatar--empty {
+    background: var(--color-burnt-sienna);
+    color: var(--color-text);
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+}
+
+.register .btn-toggle {
+    background: var(--color-card-cream);
+    border-color: var(--color-golden-grass);
+    color: var(--color-text-muted);
+}
+
+.register .btn-toggle:hover {
+    background: var(--color-dust);
+    color: var(--color-text);
+}
+
+/* Glavno dugme "Register" */
+.register .btn-register {
+    background: var(--color-brand);
+    border-color: var(--color-ochre);
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.register .btn-register:hover {
+    background: var(--color-burnt-sienna);
+    border-color: var(--color-burnt-sienna);
+}
+
+/* Link "Remove picture" */
+.register-link {
+    color: var(--color-text-muted);
+}
+
+.register-footer {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.register-footer a {
+    color: var(--color-text);
+    font-weight: 600;
+}

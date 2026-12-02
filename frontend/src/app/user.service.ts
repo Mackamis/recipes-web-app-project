@@ -20,28 +20,27 @@ export const DIETARY_PREFERENCES: { value: DietaryPreference; label: string }[] 
 
 export interface User {
     fullName: string;
-    username: string;                     
-    email: string;                          
-    phone: string;                         
-    region: string;                        
-    dietaryPreference: DietaryPreference;  
-    bio: string;                            
-    profileImage: string | null;            
-    memberSince: string;                    
-    password: string;                       
+    username: string;
+    email: string;
+    phone: string;
+    region: string;
+    dietaryPreference: DietaryPreference;
+    bio: string;
+    profileImage: string | null;
+    memberSince: string;
+    password: string;
 }
 
 export type NewUser = Omit<User, 'memberSince'>;
 export type LoggedInUser = Omit<User, 'password'>;
 const CURRENT_USER_KEY = 'currentUser';
+const USERS_KEY = 'users';  // mock user database
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
     // mock user database
-    users: User[] = [];
-
+    private users: User[] = this.loadUsers();
     readonly currentUser = signal<LoggedInUser | null>(this.loadCurrentUser());
-
     register(user: NewUser): string | null {
         if (this.users.some(u => u.username === user.username)) {
             return 'Username is taken.';
@@ -51,7 +50,7 @@ export class UserService {
         }
 
         this.users.push({ ...user, memberSince: new Date().toISOString() });
-        console.log('Users:', this.users);
+        this.saveUsers();
         return null;
     }
 
@@ -68,7 +67,10 @@ export class UserService {
         }
 
         const { password: _password, ...publicUser } = user;
-        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(publicUser));
+        try {
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(publicUser));
+        } catch {
+        }
         this.currentUser.set(publicUser);
         return null;
     }
@@ -76,6 +78,23 @@ export class UserService {
     logout(): void {
         localStorage.removeItem(CURRENT_USER_KEY);
         this.currentUser.set(null);
+    }
+
+    private saveUsers(): void {
+        try {
+            localStorage.setItem(USERS_KEY, JSON.stringify(this.users));
+        } catch {
+            console.warn('Could not save users to localStorage (storage may be full).');
+        }
+    }
+    
+    private loadUsers(): User[] {
+        try {
+            const raw = localStorage.getItem(USERS_KEY);
+            return raw ? (JSON.parse(raw) as User[]) : [];
+        } catch {
+            return [];
+        }
     }
 
     private loadCurrentUser(): LoggedInUser | null {

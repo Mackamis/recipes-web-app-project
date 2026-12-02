@@ -104,15 +104,14 @@
         }
 
         <div class="d-flex justify-content-end mb-4">
-            <button
-                type="button"
-                class="btn profile-add-btn rounded-circle"
-                disabled
-                title="Coming soon"
+            <a
+                routerLink="/recipes/new"
+                class="btn profile-add-btn rounded-circle d-flex align-items-center justify-content-center"
+                title="Add recipe"
                 aria-label="Add recipe"
             >
                 +
-            </button>
+            </a>
         </div>
 
         <button type="button" class="btn btn-logout w-100" (click)="logout()">Logout</button>

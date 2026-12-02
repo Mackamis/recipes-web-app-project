@@ -1,9 +1,14 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Recipe } from './recipe.model';
+import { NewRecipe, RecipeDetails, SavedRecipe } from './recipe-details.model';
 
+// Kljucevi pod kojima se podaci cuvaju u localStorage
+const RECIPES_KEY = 'recipes';
+const RECIPE_DETAILS_KEY = 'recipeDetails';
+const ADDED_RECIPES_KEY = 'addedRecipes';
 @Injectable({ providedIn: 'root' })
 export class RecipeService {
-  private readonly recipes: Recipe[] = [
+  private readonly initialRecipes: Recipe[] = [
     {
       id: 'roasted-tomato-orzo',
       name: 'Roasted tomato orzo',
@@ -96,6 +101,11 @@ export class RecipeService {
     },
   ];
 
+  // pocetna vrednost za recept se cita iz localStorage, a ako tu nema nista, upisuje se mock recept
+  private readonly recipes = signal<Recipe[]>(
+    this.loadFromStorage(RECIPES_KEY, this.initialRecipes),
+  );
+
   private readonly pantryRecipeIds = new Set([
     'crispy-chickpea-bowls',
     'fridge-raid-fried-rice',
@@ -103,18 +113,137 @@ export class RecipeService {
   ]);
 
   getLatestRecipes(limit = 3): readonly Recipe[] {
-    return [...this.recipes]
+    return [...this.recipes()]
       .sort((left, right) => Date.parse(right.releaseDate) - Date.parse(left.releaseDate))
       .slice(0, limit);
   }
 
   getPopularRecipes(limit = 3): readonly Recipe[] {
-    return [...this.recipes]
+    return [...this.recipes()]
       .sort((left, right) => right.grade - left.grade)
       .slice(0, limit);
   }
 
   getPantryRecipes(): readonly Recipe[] {
-    return this.recipes.filter(recipe => this.pantryRecipeIds.has(recipe.id));
+    return this.recipes().filter(recipe => this.pantryRecipeIds.has(recipe.id));
+  }
+
+  private readonly mockRecipeDetails: RecipeDetails = {
+    id: 'chicken-strips',
+    name: 'Chicken strips',
+    description: 'Golden, crunchy chicken with a tender middle. An easy homemade favorite for any day.',
+    author: 'Pera Peric',
+    mealType: 'Mains',
+    dishType: 'Meat dish',
+    dietType: 'Non-fasting',
+    allergens: ['Gluten', 'Eggs'],
+    servings: 2,
+    time: 45,
+    imageUrl: 'https://unsplash.com/photos/NbXjZomyNEM/download?w=800',
+    ingredients: [
+      { amount: 400, unit: 'g', name: 'chicken breast, cut into strips' },
+      { amount: 60, unit: 'g', name: 'plain flour' },
+      { amount: 2, unit: '', name: 'eggs, beaten' },
+      { amount: 100, unit: 'g', name: 'panko breadcrumbs' },
+      { amount: 1, unit: 'tsp', name: 'smoked paprika' },
+      { amount: 0.5, unit: 'tsp', name: 'salt' },
+      // amount: null -> kolicina nije navedena ("po ukusu")
+      { amount: null, unit: '', name: 'a pinch of black pepper' },
+      { amount: 2, unit: 'tbsp', name: 'olive oil' },
+    ],
+    steps: [
+      {
+        title: 'Prep the chicken',
+        description: 'Heat the oven to 200°C (180°C fan). Line a tray. Pat the chicken dry and cut into even strips.',
+      },
+      {
+        title: 'Coat for crunch',
+        description:
+          'Put flour, beaten eggs, and panko in separate bowls. Mix paprika, salt, and pepper into the panko. Dip each strip in flour, egg, then panko.',
+      },
+      {
+        title: 'Bake until golden',
+        description:
+          'Place on the tray and drizzle with oil. Bake for 25–30 min, turning halfway. The thickest part must reach 74°C.',
+      },
+      {
+        title: 'Serve and enjoy',
+        description: 'Serve hot with your favorite dip and a fresh salad. Add fries for a comforting homemade meal.',
+      },
+    ],
+    origin: 'Novi Sad, Serbia',
+    story: 'A weeknight favorite in our house: crunchy like takeaway, but baked at home.',
+    grade: null,
+  };
+
+  // Detalji svih recepata, iz localStorage. Prvi put se upisuje mok recept.
+  private readonly recipeDetails: RecipeDetails[] = this.loadFromStorage(RECIPE_DETAILS_KEY, [
+    this.mockRecipeDetails,
+  ]);
+
+  getRecipeDetails(id: string): RecipeDetails {
+    const found = this.recipeDetails.find(recipe => recipe.id === id);
+    return found ?? { ...this.mockRecipeDetails, id };
+  }
+
+  private readonly addedRecipes = signal<SavedRecipe[]>(
+    this.loadFromStorage(ADDED_RECIPES_KEY, []),
+  );
+
+  readonly myRecipes = this.addedRecipes.asReadonly();
+
+  addRecipe(recipe: NewRecipe): SavedRecipe | null {
+    const saved: SavedRecipe = {
+      ...recipe,
+      id: crypto.randomUUID(),              // jedinstven id koji generise internet citac
+      createdAt: new Date().toISOString(),
+    };
+
+    const nextAdded = [...this.addedRecipes(), saved];
+    if (!this.saveToStorage(ADDED_RECIPES_KEY, nextAdded)) {
+      return null;
+    }
+    this.addedRecipes.set(nextAdded);
+
+    if (saved.status === 'PUBLISHED') {
+      const card: Recipe = {
+        id: saved.id,
+        name: saved.name,
+        description: saved.story,
+        time: saved.time ?? 0,
+        category: saved.mealType,
+        imageUrl: saved.coverImage ?? '',
+        releaseDate: saved.createdAt,
+        grade: 0,
+      };
+      const nextRecipes = [...this.recipes(), card];
+      if (this.saveToStorage(RECIPES_KEY, nextRecipes)) {
+        this.recipes.set(nextRecipes);
+      }
+    }
+    return saved;
+  }
+
+  private loadFromStorage<T>(key: string, initial: T[]): T[] {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        return JSON.parse(raw) as T[];
+      }
+    } catch {
+      return initial;
+    }
+    this.saveToStorage(key, initial);
+    return initial;
+  }
+
+  private saveToStorage<T>(key: string, items: T[]): boolean {
+    try {
+      localStorage.setItem(key, JSON.stringify(items));
+      return true;
+    } catch {
+      console.warn(`Could not save "${key}" to localStorage (storage may be full).`);
+      return false;
+    }
   }
 }

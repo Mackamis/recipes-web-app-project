@@ -31,7 +31,7 @@
             <div class="card-body py-3">
                 <div class="row text-start">
                     <div class="col-6">
-                        <div class="profile-stats__number">{{ addedRecipesCount }}</div>
+                        <div class="profile-stats__number">{{ addedRecipesCount() }}</div>
                         <div class="profile-label">Added recipes</div>
                     </div>
                     <div class="col-6">
@@ -90,18 +90,54 @@
 
         <div class="d-flex justify-content-between align-items-baseline">
             <h3 class="profile-section-title mb-0">Added recipes</h3>
-            <span class="profile-count">{{ addedRecipesCount }} recipes</span>
+            <span class="profile-count">{{ addedRecipesCount() }} recipes</span>
         </div>
         <p class="profile-subtitle mb-3">Your recipes, all in one place</p>
 
-        @if (addedRecipesCount === 0) {
+        @if (addedRecipesCount() === 0) {
             <div class="card profile-info text-center mb-3">
                 <div class="card-body py-4">
                     <p class="mb-1 profile-value">No recipes yet</p>
                     <p class="mb-0 profile-label">Recipes you add will show up here.</p>
                 </div>
             </div>
+        } @else {
+            <div class="row g-3 mb-3">
+                @for (recipe of myRecipes(); track recipe.id) {
+                    <div class="col-6">
+                        @if (recipe.status === 'PUBLISHED') {
+                            <a class="profile-recipe-link" [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'Open recipe ' + recipe.name">
+                                <ng-container *ngTemplateOutlet="recipeCard; context: { $implicit: recipe }"></ng-container>
+                            </a>
+                        } @else {
+                            <ng-container *ngTemplateOutlet="recipeCard; context: { $implicit: recipe }"></ng-container>
+                        }
+                    </div>
+                }
+            </div>
         }
+
+        <ng-template #recipeCard let-recipe>
+            <div class="card profile-recipe h-100">
+                <div class="position-relative">
+                    @if (recipe.coverImage) {
+                        <img [src]="recipe.coverImage" [alt]="recipe.name" class="card-img-top profile-recipe__image" />
+                    } @else {
+                        <div class="card-img-top profile-recipe__image profile-recipe__image--empty"></div>
+                    }
+                    @if (recipe.status === 'DRAFT') {
+                        <span class="badge profile-recipe__draft position-absolute">Draft</span>
+                    }
+                </div>
+                <div class="card-body p-2">
+                    <div class="profile-recipe__name text-truncate">{{ recipe.name }}</div>
+                    <div class="profile-label small">
+                        @if (recipe.time) { {{ recipe.time }} min · }
+                        {{ recipe.mealType ? mealLabel(recipe.mealType) : 'No category yet' }}
+                    </div>
+                </div>
+            </div>
+        </ng-template>
 
         <div class="d-flex justify-content-end mb-4">
             <a

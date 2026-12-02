@@ -1,11 +1,21 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { Recipe } from './recipe.model';
-import { NewRecipe, RecipeDetails, SavedRecipe } from './recipe-details.model';
+import {
+  ALLERGENS,
+  DIET_TYPES,
+  DISH_TYPES,
+  INGREDIENT_OPTIONS,
+  MEAL_TYPES,
+  NewRecipe,
+  RecipeDetails,
+  SavedRecipe,
+  labelOf,
+} from './recipe-details.model';
 
-// Kljucevi pod kojima se podaci cuvaju u localStorage
 const RECIPES_KEY = 'recipes';
 const RECIPE_DETAILS_KEY = 'recipeDetails';
 const ADDED_RECIPES_KEY = 'addedRecipes';
+
 @Injectable({ providedIn: 'root' })
 export class RecipeService {
   private readonly initialRecipes: Recipe[] = [
@@ -101,33 +111,6 @@ export class RecipeService {
     },
   ];
 
-  // pocetna vrednost za recept se cita iz localStorage, a ako tu nema nista, upisuje se mock recept
-  private readonly recipes = signal<Recipe[]>(
-    this.loadFromStorage(RECIPES_KEY, this.initialRecipes),
-  );
-
-  private readonly pantryRecipeIds = new Set([
-    'crispy-chickpea-bowls',
-    'fridge-raid-fried-rice',
-    'simple-lentil-soup',
-  ]);
-
-  getLatestRecipes(limit = 3): readonly Recipe[] {
-    return [...this.recipes()]
-      .sort((left, right) => Date.parse(right.releaseDate) - Date.parse(left.releaseDate))
-      .slice(0, limit);
-  }
-
-  getPopularRecipes(limit = 3): readonly Recipe[] {
-    return [...this.recipes()]
-      .sort((left, right) => right.grade - left.grade)
-      .slice(0, limit);
-  }
-
-  getPantryRecipes(): readonly Recipe[] {
-    return this.recipes().filter(recipe => this.pantryRecipeIds.has(recipe.id));
-  }
-
   private readonly mockRecipeDetails: RecipeDetails = {
     id: 'chicken-strips',
     name: 'Chicken strips',
@@ -176,21 +159,57 @@ export class RecipeService {
     grade: null,
   };
 
-  // Detalji svih recepata, iz localStorage. Prvi put se upisuje mok recept.
+  private readonly recipes = signal<Recipe[]>(
+    this.loadFromStorage(RECIPES_KEY, this.initialRecipes),
+  );
+
   private readonly recipeDetails: RecipeDetails[] = this.loadFromStorage(RECIPE_DETAILS_KEY, [
     this.mockRecipeDetails,
   ]);
-
-  getRecipeDetails(id: string): RecipeDetails {
-    const found = this.recipeDetails.find(recipe => recipe.id === id);
-    return found ?? { ...this.mockRecipeDetails, id };
-  }
 
   private readonly addedRecipes = signal<SavedRecipe[]>(
     this.loadFromStorage(ADDED_RECIPES_KEY, []),
   );
 
   readonly myRecipes = this.addedRecipes.asReadonly();
+
+  private readonly allCards = computed<Recipe[]>(() => [
+    ...this.recipes(),
+    ...this.addedRecipes()
+      .filter(recipe => recipe.status === 'PUBLISHED')
+      .map(recipe => this.toCard(recipe)),
+  ]);
+
+  private readonly pantryRecipeIds = new Set([
+    'crispy-chickpea-bowls',
+    'fridge-raid-fried-rice',
+    'simple-lentil-soup',
+  ]);
+
+  getLatestRecipes(limit = 3): readonly Recipe[] {
+    return [...this.allCards()]
+      .sort((left, right) => Date.parse(right.releaseDate) - Date.parse(left.releaseDate))
+      .slice(0, limit);
+  }
+
+  getPopularRecipes(limit = 3): readonly Recipe[] {
+    return [...this.allCards()]
+      .sort((left, right) => right.grade - left.grade)
+      .slice(0, limit);
+  }
+
+  getPantryRecipes(): readonly Recipe[] {
+    return this.allCards().filter(recipe => this.pantryRecipeIds.has(recipe.id));
+  }
+
+  getRecipeDetails(id: string): RecipeDetails {
+    const added = this.addedRecipes().find(recipe => recipe.id === id);
+    if (added) {
+      return this.toDetails(added);
+    }
+    const found = this.recipeDetails.find(recipe => recipe.id === id);
+    return found ?? { ...this.mockRecipeDetails, id };
+  }
 
   addRecipe(recipe: NewRecipe): SavedRecipe | null {
     const saved: SavedRecipe = {
@@ -199,29 +218,58 @@ export class RecipeService {
       createdAt: new Date().toISOString(),
     };
 
-    const nextAdded = [...this.addedRecipes(), saved];
-    if (!this.saveToStorage(ADDED_RECIPES_KEY, nextAdded)) {
+    const next = [...this.addedRecipes(), saved];
+
+    if (!this.saveToStorage(ADDED_RECIPES_KEY, next)) {
       return null;
     }
-    this.addedRecipes.set(nextAdded);
-
-    if (saved.status === 'PUBLISHED') {
-      const card: Recipe = {
-        id: saved.id,
-        name: saved.name,
-        description: saved.story,
-        time: saved.time ?? 0,
-        category: saved.mealType,
-        imageUrl: saved.coverImage ?? '',
-        releaseDate: saved.createdAt,
-        grade: 0,
-      };
-      const nextRecipes = [...this.recipes(), card];
-      if (this.saveToStorage(RECIPES_KEY, nextRecipes)) {
-        this.recipes.set(nextRecipes);
-      }
-    }
+    this.addedRecipes.set(next);
     return saved;
+  }
+
+  private toCard(recipe: SavedRecipe): Recipe {
+    return {
+      id: recipe.id,
+      name: recipe.name,
+      description: this.shortText(recipe.story),
+      time: recipe.time ?? 0,
+      category: labelOf(MEAL_TYPES, recipe.mealType),
+      imageUrl: recipe.coverImage ?? '',
+      releaseDate: recipe.createdAt,
+      grade: 0,
+    };
+  }
+
+  private toDetails(recipe: SavedRecipe): RecipeDetails {
+    return {
+      id: recipe.id,
+      name: recipe.name,
+      description: this.shortText(recipe.story),
+      author: recipe.author,
+      mealType: labelOf(MEAL_TYPES, recipe.mealType),
+      dishType: labelOf(DISH_TYPES, recipe.dishType),
+      dietType: labelOf(DIET_TYPES, recipe.dietType),
+      allergens: recipe.allergens.map(value => labelOf(ALLERGENS, value)),
+      servings: recipe.servings ?? 1,
+      time: recipe.time ?? 0,
+      imageUrl: recipe.coverImage ?? '',
+      ingredients: recipe.ingredients.map(item => ({
+        amount: item.amount,
+        unit: item.amount === null || item.unit === 'piece' ? '' : item.unit,
+        name:
+          item.amount === null
+            ? `${labelOf(INGREDIENT_OPTIONS, item.ingredient)}, to taste`
+            : labelOf(INGREDIENT_OPTIONS, item.ingredient),
+      })),
+      steps: recipe.steps,
+      origin: recipe.origin,
+      story: recipe.story,
+      grade: null,
+    };
+  }
+
+  private shortText(text: string, max = 120): string {
+    return text.length > max ? text.slice(0, max).trimEnd() + '…' : text;
   }
 
   private loadFromStorage<T>(key: string, initial: T[]): T[] {

@@ -70,6 +70,18 @@ export const INGREDIENT_OPTIONS: readonly SelectOption[] = [
     { value: 'PASTA', label: 'Pasta' },
 ];
 
+export const UNITS: readonly SelectOption[] = [
+    { value: 'g', label: 'g' },
+    { value: 'kg', label: 'kg' },
+    { value: 'ml', label: 'ml' },
+    { value: 'l', label: 'l' },
+    { value: 'tsp', label: 'tsp' },
+    { value: 'tbsp', label: 'tbsp' },
+    { value: 'cup', label: 'cup' },
+    { value: 'piece', label: 'piece' },
+    { value: 'pinch', label: 'pinch' },
+];
+
 export interface RecipeIngredient {
     readonly amount: number | null;
     readonly unit: string;
@@ -102,17 +114,24 @@ export interface RecipeDetails {
 
 export type RecipeStatus = 'PUBLISHED' | 'DRAFT';
 
-// Podaci koje salje forma za dodavanje recepta
+export interface NewRecipeIngredient {
+    readonly ingredient: string;
+    readonly amount: number | null;
+    readonly unit: string;
+}
+
 export interface NewRecipe {
     readonly name: string;
     readonly author: string;
+    readonly authorUsername: string;
     readonly servings: number | null;
     readonly time: number | null;
     readonly mealType: string;
     readonly dishType: string;
     readonly dietType: string;
     readonly allergens: readonly string[];
-    readonly ingredients: readonly string[];
+    readonly ingredients: readonly NewRecipeIngredient[];
+    readonly steps: readonly RecipeStep[];
     readonly origin: string;
     readonly story: string;
     readonly videoPath: string;
@@ -124,4 +143,8 @@ export interface NewRecipe {
 export interface SavedRecipe extends NewRecipe {
     readonly id: string;
     readonly createdAt: string;
+}
+
+export function labelOf(options: readonly SelectOption[], value: string): string {
+    return options.find(option => option.value === value)?.label ?? value;
 }

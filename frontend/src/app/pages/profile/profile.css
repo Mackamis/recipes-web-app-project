@@ -126,3 +126,43 @@
     border-color: var(--color-ochre);
     color: var(--color-text);
 }
+
+.profile-recipe-link {
+  color: inherit;
+  display: block;
+  height: 100%;
+  text-decoration: none;
+}
+
+.profile-recipe {
+  background: #ffffff;
+  border-color: var(--color-golden-grass);
+  overflow: hidden;
+  transition: box-shadow 150ms ease, transform 150ms ease;
+}
+
+.profile-recipe-link:hover .profile-recipe {
+  box-shadow: 0 0.5rem 1rem rgb(59 40 27 / 12%);
+  transform: translateY(-2px);
+}
+
+.profile-recipe__image {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.profile-recipe__image--empty {
+  background: var(--color-dust);
+}
+
+.profile-recipe__name {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.profile-recipe__draft {
+  top: var(--space-2);
+  left: var(--space-2);
+  background: var(--color-text);
+  color: #ffffff;
+}

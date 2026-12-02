@@ -7,6 +7,7 @@ import { RegisterComponent } from './pages/register/register.component';
 import { authGuard } from './auth.guard';
 import { EditProfile } from './pages/edit-profile/edit-profile';
 import { RecipeView } from './pages/recipe-view/recipe-view';
+import { AddRecipe } from './pages/add-recipe/add-recipe';
 
 export const routes: Routes = [
     { path: '', component: Home },
@@ -15,6 +16,6 @@ export const routes: Routes = [
     { path: 'login', component: Login },
     { path: 'profile', component: Profile, canActivate: [authGuard] },
     { path: 'profile/edit', component: EditProfile, canActivate: [authGuard] },
-    //add recipe mora bti iznad recipe view
+    { path: 'recipes/new', component: AddRecipe, canActivate: [authGuard] },
     { path: 'recipes/:id', component: RecipeView },
 ];

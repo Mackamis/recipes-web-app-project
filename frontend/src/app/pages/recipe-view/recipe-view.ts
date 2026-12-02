@@ -1,7 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeService } from '../../recipes/recipe.service';
+import { UserService } from '../../user.service';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { RecipeIngredient } from '../../recipes/recipe-details.model';
 
 const MIN_SERVINGS = 1;
@@ -15,7 +17,7 @@ const FRACTIONS: Record<string, string> = {
 
 @Component({
     selector: 'app-recipe-view',
-    imports: [],
+    imports: [RouterLink, ConfirmDialog],
     templateUrl: './recipe-view.html',
     styleUrl: './recipe-view.css',
 })
@@ -23,8 +25,17 @@ export class RecipeView {
     private route = inject(ActivatedRoute);
     private recipeService = inject(RecipeService);
     private location = inject(Location);
+    private router = inject(Router);
+    private userService = inject(UserService);
     private readonly recipeId = this.route.snapshot.paramMap.get('id') ?? '';
     readonly recipe = this.recipeService.getRecipeDetails(this.recipeId);
+    // dugmad "Edit" i "Delete" vidi samo ulogovani korisnik koji je autor recepta
+    readonly canManage = this.recipeService.isOwnedBy(
+        this.recipeId,
+        this.userService.currentUser()?.username,
+    );
+    readonly showDeleteDialog = signal(false);
+    readonly deleteError = signal('');
     readonly servings = signal(this.recipe.servings);
     readonly scaledIngredients = computed(() => {
         const factor = this.servings() / this.recipe.servings;
@@ -37,6 +48,16 @@ export class RecipeView {
 
     goBack(): void {
         this.location.back();
+    }
+
+    confirmDelete(): void {
+        this.showDeleteDialog.set(false);
+        const error = this.recipeService.deleteRecipe(this.recipeId, this.userService.currentUser()?.username);
+        if (error) {
+            this.deleteError.set(error);
+            return;
+        }
+        this.router.navigateByUrl('/profile');
     }
 
     increaseServings(): void {

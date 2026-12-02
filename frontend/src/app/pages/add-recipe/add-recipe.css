@@ -232,3 +232,8 @@
 .add-recipe__ingredient-remove {
     min-height: calc(1.5em + 1.2rem + 2px);
 }
+
+.add-recipe__delete {
+    font-weight: 700;
+    padding-block: 0.6rem;
+}

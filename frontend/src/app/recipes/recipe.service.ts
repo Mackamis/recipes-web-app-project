@@ -227,6 +227,50 @@ export class RecipeService {
     return saved;
   }
 
+  isOwnedBy(id: string, username: string | undefined): boolean {
+    if (!username) return false;
+    return this.addedRecipes().some(recipe => recipe.id === id && recipe.authorUsername === username);
+  }
+
+  getOwnRecipe(id: string, username: string | undefined): SavedRecipe | undefined {
+    return this.addedRecipes().find(recipe => recipe.id === id && recipe.authorUsername === username);
+  }
+
+  updateRecipe(id: string, changes: NewRecipe, username: string | undefined): string | null {
+    const current = this.getOwnRecipe(id, username);
+    if (!current) {
+      return 'You can only edit your own recipes.';
+    }
+
+    const updated: SavedRecipe = {
+      ...changes,
+      id: current.id,
+      createdAt: current.createdAt,
+      author: current.author,
+      authorUsername: current.authorUsername,
+    };
+
+    const next = this.addedRecipes().map(recipe => (recipe.id === id ? updated : recipe));
+    if (!this.saveToStorage(ADDED_RECIPES_KEY, next)) {
+      return 'Your changes could not be saved because browser storage is full. Try fewer or smaller photos.';
+    }
+    this.addedRecipes.set(next);
+    return null;
+  }
+
+  deleteRecipe(id: string, username: string | undefined): string | null {
+    if (!this.isOwnedBy(id, username)) {
+      return 'You can only delete your own recipes.';
+    }
+
+    const next = this.addedRecipes().filter(recipe => recipe.id !== id);
+    if (!this.saveToStorage(ADDED_RECIPES_KEY, next)) {
+      return 'The recipe could not be deleted. Please try again.';
+    }
+    this.addedRecipes.set(next);
+    return null;
+  }
+
   private toCard(recipe: SavedRecipe): Recipe {
     return {
       id: recipe.id,

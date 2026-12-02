@@ -8,15 +8,17 @@ import {
     ReactiveFormsModule,
     Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../user.service';
 import { RecipeService } from '../../recipes/recipe.service';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import {
     ALLERGENS,
     DIET_TYPES,
     DISH_TYPES,
     INGREDIENT_OPTIONS,
     MEAL_TYPES,
+    NewRecipe,
     RecipeStatus,
     SavedRecipe,
     SelectOption,
@@ -89,7 +91,7 @@ async function compressImage(file: File): Promise<string> {
 
 @Component({
     selector: 'app-add-recipe',
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, ConfirmDialog],
     templateUrl: './add-recipe.html',
     styleUrl: './add-recipe.css',
     host: {
@@ -103,6 +105,17 @@ export class AddRecipe {
     private recipeService = inject(RecipeService);
     private router = inject(Router);
     private location = inject(Location);
+        private route = inject(ActivatedRoute);
+
+    //rezim izmene
+    readonly editId = this.route.snapshot.paramMap.get('id');
+    private readonly editedRecipe: SavedRecipe | undefined = this.editId
+        ? this.recipeService.getOwnRecipe(this.editId, this.userService.currentUser()?.username)
+        : undefined;
+    readonly wasPublished = this.editedRecipe?.status === 'PUBLISHED';
+    confirmAction: 'save' | 'delete' | null = null;
+    private pendingStatus: RecipeStatus = 'PUBLISHED';
+    //
     readonly mealTypes = MEAL_TYPES;
     readonly dishTypes = DISH_TYPES;
     readonly dietTypes = DIET_TYPES;
@@ -149,6 +162,54 @@ export class AddRecipe {
         story: this.fb.nonNullable.control('', Validators.maxLength(1000)),
         videoPath: this.fb.nonNullable.control('', Validators.maxLength(300)),
     });
+
+    constructor() {
+        if (this.editedRecipe) {
+            this.fillForm(this.editedRecipe);
+        }
+    }
+
+    get isEdit(): boolean {
+        return this.editedRecipe !== undefined;
+    }
+
+    private fillForm(recipe: SavedRecipe): void {
+        this.form.patchValue({
+            name: recipe.name,
+            servings: recipe.servings,
+            time: recipe.time,
+            mealType: recipe.mealType,
+            dishType: recipe.dishType,
+            dietType: recipe.dietType,
+            allergens: [...recipe.allergens],
+            origin: recipe.origin,
+            story: recipe.story,
+            videoPath: recipe.videoPath,
+        });
+
+        this.ingredients.clear();
+        for (const item of recipe.ingredients) {
+            const row = this.createIngredient();
+            row.setValue({ ingredient: item.ingredient, amount: item.amount, unit: item.unit || 'g' });
+            this.ingredients.push(row);
+        }
+        if (this.ingredients.length === 0) {
+            this.ingredients.push(this.createIngredient());
+        }
+
+        this.steps.clear();
+        for (const step of recipe.steps) {
+            const group = this.createStep();
+            group.setValue({ title: step.title, description: step.description });
+            this.steps.push(group);
+        }
+        if (this.steps.length === 0) {
+            this.steps.push(this.createStep());
+        }
+
+        this.coverImage = recipe.coverImage;
+        this.additionalImages = [...recipe.additionalImages];
+    }
 
     get ingredients(): FormArray<IngredientForm> {
         return this.form.controls.ingredients;
@@ -320,7 +381,13 @@ export class AddRecipe {
             return;
         }
 
-        const saved = this.save('PUBLISHED');
+        if (this.isEdit) {
+            this.pendingStatus = 'PUBLISHED';
+            this.confirmAction = 'save';
+            return;
+        }
+
+        const saved = this.recipeService.addRecipe(this.buildRecipe('PUBLISHED'));
         if (!saved) {
             this.errorMessage = STORAGE_FULL_MESSAGE;
             return;
@@ -337,16 +404,63 @@ export class AddRecipe {
             return;
         }
 
-        if (!this.save('DRAFT')) {
+        if (this.isEdit) {
+            this.pendingStatus = 'DRAFT';
+            this.confirmAction = 'save';
+            return;
+        }
+
+        if (!this.recipeService.addRecipe(this.buildRecipe('DRAFT'))) {
             this.errorMessage = STORAGE_FULL_MESSAGE;
             return;
         }
         this.successMessage = 'Draft saved. You can finish it later.';
     }
 
-    private save(status: RecipeStatus): SavedRecipe | null {
+    confirmSave(): void {
+        this.confirmAction = null;
+        if (!this.editId) return;
+
+        const error = this.recipeService.updateRecipe(
+            this.editId,
+            this.buildRecipe(this.pendingStatus),
+            this.userService.currentUser()?.username,
+        );
+        if (error) {
+            this.errorMessage = error;
+            return;
+        }
+
+        if (this.pendingStatus === 'PUBLISHED') {
+            this.router.navigate(['/recipes', this.editId]);
+        } else {
+            this.successMessage = 'Draft saved. You can finish it later.';
+        }
+    }
+
+    requestDelete(): void {
+        this.confirmAction = 'delete';
+    }
+
+    confirmDelete(): void {
+        this.confirmAction = null;
+        if (!this.editId) return;
+
+        const error = this.recipeService.deleteRecipe(this.editId, this.userService.currentUser()?.username);
+        if (error) {
+            this.errorMessage = error;
+            return;
+        }
+        this.router.navigateByUrl('/profile');
+    }
+
+    closeDialog(): void {
+        this.confirmAction = null;
+    }
+
+    private buildRecipe(status: RecipeStatus): NewRecipe {
         const value = this.form.getRawValue();
-        return this.recipeService.addRecipe({
+        return {
             name: value.name.trim(),
             author: this.author(),
             authorUsername: this.userService.currentUser()?.username ?? '',
@@ -372,6 +486,6 @@ export class AddRecipe {
             coverImage: this.coverImage,
             additionalImages: this.additionalImages,
             status,
-        });
+        };
     }
 }

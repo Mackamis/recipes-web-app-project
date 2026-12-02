@@ -226,3 +226,15 @@
     border-color: var(--color-text);
     color: #ffffff;
 }
+
+.recipe-view__action {
+    background: #ffffff;
+    border: none;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.recipe-view__action:hover {
+    background: var(--color-dust);
+    color: var(--color-text);
+}

@@ -110,7 +110,9 @@
                                 <ng-container *ngTemplateOutlet="recipeCard; context: { $implicit: recipe }"></ng-container>
                             </a>
                         } @else {
-                            <ng-container *ngTemplateOutlet="recipeCard; context: { $implicit: recipe }"></ng-container>
+                            <a class="profile-recipe-link" [routerLink]="['/recipes', recipe.id, 'edit']" [attr.aria-label]="'Continue editing ' + recipe.name">
+                                <ng-container *ngTemplateOutlet="recipeCard; context: { $implicit: recipe }"></ng-container>
+                            </a>
                         }
                     </div>
                 }

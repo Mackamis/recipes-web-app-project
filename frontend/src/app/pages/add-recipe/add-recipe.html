@@ -2,12 +2,17 @@
 
     <div class="add-recipe__topbar d-flex align-items-center gap-3">
         <button type="button" class="btn add-recipe__back" (click)="goBack()" aria-label="Go back">&larr;</button>
-        <span class="add-recipe__topbar-title">Add recipe</span>
+        <span class="add-recipe__topbar-title">{{ isEdit ? 'Edit recipe' : 'Add recipe' }}</span>
     </div>
 
     <div class="add-recipe__content">
-        <h1 class="add-recipe__title mb-1">Share something delicious.</h1>
-        <p class="add-recipe__muted mb-4">Bring your favourite recipe to the table.</p>
+        @if (isEdit) {
+            <h1 class="add-recipe__title mb-1">Polish your recipe.</h1>
+            <p class="add-recipe__muted mb-4">Change anything you like, then save your changes.</p>
+        } @else {
+            <h1 class="add-recipe__title mb-1">Share something delicious.</h1>
+            <p class="add-recipe__muted mb-4">Bring your favourite recipe to the table.</p>
+        }
 
         <form [formGroup]="form" novalidate>
 
@@ -431,9 +436,39 @@
             }
 
             <div class="d-grid gap-2">
-                <button type="button" class="btn add-recipe__publish" (click)="publish()">Publish recipe</button>
-                <button type="button" class="btn add-recipe__btn-light" (click)="saveDraft()">Save draft</button>
+                <button type="button" class="btn add-recipe__publish" (click)="publish()">
+                    {{ isEdit && wasPublished ? 'Save changes' : 'Publish recipe' }}
+                </button>
+                @if (!wasPublished) {
+                    <button type="button" class="btn add-recipe__btn-light" (click)="saveDraft()">Save draft</button>
+                }
+                @if (isEdit) {
+                    <button type="button" class="btn btn-outline-danger add-recipe__delete" (click)="requestDelete()">
+                        Delete recipe
+                    </button>
+                }
             </div>
         </form>
     </div>
 </div>
+
+<!-- dijalozi za potvrdu -->
+@if (confirmAction === 'save') {
+    <app-confirm-dialog
+        title="Save changes?"
+        message="Your recipe will be updated with the changes you made."
+        confirmLabel="Save changes"
+        (confirmed)="confirmSave()"
+        (cancelled)="closeDialog()"
+    />
+}
+@if (confirmAction === 'delete') {
+    <app-confirm-dialog
+        title="Delete recipe?"
+        message="This recipe will be permanently deleted. This can't be undone."
+        confirmLabel="Delete"
+        [danger]="true"
+        (confirmed)="confirmDelete()"
+        (cancelled)="closeDialog()"
+    />
+}

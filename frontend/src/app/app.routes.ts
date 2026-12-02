@@ -8,6 +8,7 @@ import { authGuard } from './auth.guard';
 import { EditProfile } from './pages/edit-profile/edit-profile';
 import { RecipeView } from './pages/recipe-view/recipe-view';
 import { AddRecipe } from './pages/add-recipe/add-recipe';
+import { recipeOwnerGuard } from './recipe-owner.guard';
 
 export const routes: Routes = [
     { path: '', component: Home },
@@ -18,4 +19,5 @@ export const routes: Routes = [
     { path: 'profile/edit', component: EditProfile, canActivate: [authGuard] },
     { path: 'recipes/new', component: AddRecipe, canActivate: [authGuard] },
     { path: 'recipes/:id', component: RecipeView },
+    { path: 'recipes/:id/edit', component: AddRecipe, canActivate: [recipeOwnerGuard] },
 ];

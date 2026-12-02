@@ -1,0 +1,38 @@
+<div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmDialogTitle"
+    (click)="onOutsideClick($event)"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content confirm-dialog">
+            <div class="modal-header">
+                <h2 id="confirmDialogTitle" class="modal-title confirm-dialog__title">{{ title() }}</h2>
+                <button type="button" class="btn-close" aria-label="Close" (click)="cancelled.emit()"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="mb-0 confirm-dialog__message">{{ message() }}</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn confirm-dialog__cancel" (click)="cancelled.emit()">
+                    {{ cancelLabel() }}
+                </button>
+                <button
+                    type="button"
+                    class="btn"
+                    [class.btn-danger]="danger()"
+                    [class.confirm-dialog__confirm]="!danger()"
+                    (click)="confirmed.emit()"
+                >
+                    {{ confirmLabel() }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop fade show"></div>

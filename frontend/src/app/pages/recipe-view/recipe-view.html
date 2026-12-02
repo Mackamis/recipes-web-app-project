@@ -4,8 +4,23 @@
         <button type="button" class="btn recipe-view__back" (click)="goBack()" aria-label="Go back">
             &larr;
         </button>
-        <span class="recipe-view__topbar-title">Recipe</span>
+                <span class="recipe-view__topbar-title">Recipe</span>
+
+        <!-- dugmad za autora recepta -->
+        @if (canManage) {
+            <div class="ms-auto d-flex gap-2">
+                <a [routerLink]="['/recipes', recipe.id, 'edit']" class="btn btn-sm recipe-view__action">Edit</a>
+                <button type="button" class="btn btn-sm recipe-view__action" (click)="showDeleteDialog.set(true)">
+                    Delete
+                </button>
+            </div>
+        }
     </div>
+
+    <!-- Greska pri brisanju (Bootstrap: alert alert-danger) -->
+    @if (deleteError()) {
+        <div class="alert alert-danger m-4 mb-0" role="alert">{{ deleteError() }}</div>
+    }
 
     <div class="row g-4 recipe-view__content">
 
@@ -142,3 +157,14 @@
         </div>
     </div>
 </article>
+
+@if (showDeleteDialog()) {
+    <app-confirm-dialog
+        title="Delete recipe?"
+        message="This recipe will be permanently deleted. This can't be undone."
+        confirmLabel="Delete"
+        [danger]="true"
+        (confirmed)="confirmDelete()"
+        (cancelled)="showDeleteDialog.set(false)"
+    />
+}

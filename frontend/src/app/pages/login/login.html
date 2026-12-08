@@ -30,7 +30,7 @@
                 />
                 <button
                 type="button"
-                class="btn btn-outline-secondary btn-toggle"
+                class="btn btn-quiet"
                 (click)="togglePassword()"
                 [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
                 >
@@ -40,7 +40,7 @@
             </div>
         </div>
 
-        <button class="btn btn-login w-100" type="submit">Login</button>
+        <button class="btn btn-brand w-100" type="submit">Login</button>
 
         @if (errorMessage) {
             <div class="alert alert-danger mt-3 mb-0" role="alert">

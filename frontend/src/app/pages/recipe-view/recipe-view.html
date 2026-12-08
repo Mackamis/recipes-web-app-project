@@ -9,8 +9,8 @@
         <!-- dugmad za autora recepta -->
         @if (canManage) {
             <div class="ms-auto d-flex gap-2">
-                <a [routerLink]="['/recipes', recipe.id, 'edit']" class="btn btn-sm recipe-view__action">Edit</a>
-                <button type="button" class="btn btn-sm recipe-view__action" (click)="showDeleteDialog.set(true)">
+                <a [routerLink]="['/recipes', recipe.id, 'edit']" class="btn btn-sm btn-quiet recipe-view__action">Edit</a>
+                <button type="button" class="btn btn-sm btn-quiet recipe-view__action" (click)="showDeleteDialog.set(true)">
                     Delete
                 </button>
             </div>
@@ -82,9 +82,9 @@
                 <h2 class="recipe-view__section-title mb-0">Ingredients</h2>
 
                 <div class="btn-group btn-group-sm recipe-view__servings" role="group" aria-label="Number of servings">
-                    <button type="button" class="btn" (click)="decreaseServings()" [disabled]="!canDecrease" aria-label="Fewer servings">−</button>
-                    <span class="btn disabled recipe-view__servings-label">Serves {{ servings() }}</span>
-                    <button type="button" class="btn" (click)="increaseServings()" [disabled]="!canIncrease" aria-label="More servings">+</button>
+                    <button type="button" class="btn btn-quiet" (click)="decreaseServings()" [disabled]="!canDecrease" aria-label="Fewer servings">−</button>
+                    <span class="btn btn-quiet disabled recipe-view__servings-label">Serves {{ servings() }}</span>
+                    <button type="button" class="btn btn-quiet" (click)="increaseServings()" [disabled]="!canIncrease" aria-label="More servings">+</button>
                 </div>
             </div>
             <p class="recipe-view__subtitle mb-2">Everything you'll need</p>
@@ -126,7 +126,7 @@
                 </div>
             }
             
-            <button type="button" class="btn recipe-view__save w-100" (click)="toggleSaved()">
+            <button type="button" class="btn btn-brand recipe-view__save w-100" (click)="toggleSaved()">
                 {{ isSaved() ? 'Saved ♥' : 'Save recipe' }}
             </button>
         </div>

@@ -31,7 +31,7 @@
                 <div class="position-relative mb-1">
                     <img [src]="coverImage" alt="Cover photo preview" class="add-recipe__cover-preview w-100 rounded-3" />
                     <div class="d-flex gap-2 mt-2">
-                        <label for="coverPhoto" class="btn btn-sm add-recipe__btn-light">Change photo</label>
+                        <label for="coverPhoto" class="btn btn-sm btn-quiet add-recipe__btn-light">Change photo</label>
                         <button type="button" class="btn btn-sm btn-link add-recipe__link p-0" (click)="removeCover(coverInput)">
                             Remove
                         </button>
@@ -272,7 +272,7 @@
 
             <button
                 type="button"
-                class="btn add-recipe__btn-light w-100 mt-3"
+                class="btn btn-quiet add-recipe__btn-light w-100 mt-3"
                 (click)="addIngredient()"
                 [disabled]="ingredients.length >= maxIngredients"
             >
@@ -329,7 +329,7 @@
 
             <button
                 type="button"
-                class="btn add-recipe__btn-light w-100 mt-3"
+                class="btn btn-quiet add-recipe__btn-light w-100 mt-3"
                 (click)="addStep()"
                 [disabled]="steps.length >= maxSteps"
             >
@@ -381,7 +381,7 @@
                 class="visually-hidden"
                 (change)="onAdditionalSelected($event)"
             />
-            <label for="additionalPhotos" class="btn add-recipe__btn-light w-100">+ Add photos</label>
+            <label for="additionalPhotos" class="btn btn-quiet add-recipe__btn-light w-100">+ Add photos</label>
             @if (additionalError) {
                 <div class="invalid-feedback d-block">{{ additionalError }}</div>
             } @else {
@@ -436,11 +436,11 @@
             }
 
             <div class="d-grid gap-2">
-                <button type="button" class="btn add-recipe__publish" (click)="publish()">
+                <button type="button" class="btn btn-brand add-recipe__publish" (click)="publish()">
                     {{ isEdit && wasPublished ? 'Save changes' : 'Publish recipe' }}
                 </button>
                 @if (!wasPublished) {
-                    <button type="button" class="btn add-recipe__btn-light" (click)="saveDraft()">Save draft</button>
+                    <button type="button" class="btn btn-quiet add-recipe__btn-light" (click)="saveDraft()">Save draft</button>
                 }
                 @if (isEdit) {
                     <button type="button" class="btn btn-outline-danger add-recipe__delete" (click)="requestDelete()">

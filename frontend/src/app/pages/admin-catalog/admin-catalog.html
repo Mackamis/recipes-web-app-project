@@ -44,7 +44,7 @@
           (input)="onSearch($any($event.target).value)"
         />
       </label>
-      <button type="button" class="btn btn-add" (click)="openCreateForm()">
+      <button type="button" class="btn btn-brand btn-add" (click)="openCreateForm()">
         <span aria-hidden="true">＋</span> Add item
       </button>
     </div>
@@ -90,8 +90,8 @@
         }
 
         <div class="entry-editor__actions">
-          <button type="button" class="btn btn-cancel" (click)="closeEditor()">Cancel</button>
-          <button type="submit" class="btn btn-save" [disabled]="!entryForm.valid">
+          <button type="button" class="btn btn-quiet btn-cancel" (click)="closeEditor()">Cancel</button>
+          <button type="submit" class="btn btn-brand btn-save" [disabled]="!entryForm.valid">
             {{ editingId ? 'Save changes' : 'Add item' }}
           </button>
         </div>

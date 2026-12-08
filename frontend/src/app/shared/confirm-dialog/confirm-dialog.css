@@ -1,11 +1,11 @@
 .confirm-dialog {
-    background: var(--color-card-cream);
-    border-color: var(--color-golden-grass);
+    background: var(--color-surface);
+    border-color: var(--color-border);
 }
 
 .confirm-dialog .modal-header,
 .confirm-dialog .modal-footer {
-    border-color: var(--color-dust);
+    border-color: var(--color-border);
 }
 
 .confirm-dialog__title {
@@ -19,24 +19,9 @@
 }
 
 .confirm-dialog__cancel {
-    background: #ffffff;
-    border: 1px solid var(--color-golden-grass);
-    color: var(--color-text);
     font-weight: 600;
-}
-
-.confirm-dialog__cancel:hover {
-    background: var(--color-dust);
 }
 
 .confirm-dialog__confirm {
-    background: #7a3a12;
-    border-color: #7a3a12;
-    color: #ffffff;
     font-weight: 600;
-}
-
-.confirm-dialog__confirm:hover {
-    background: var(--color-text);
-    color: #ffffff;
 }

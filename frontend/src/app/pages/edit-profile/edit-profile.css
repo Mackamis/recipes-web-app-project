@@ -1,12 +1,12 @@
 .edit-profile {
     max-width: 40rem;
     margin: var(--space-5) auto;
-    background: var(--color-amber-sky);
-    border-color: var(--color-golden-grass);
+    background: var(--color-surface);
+    border-color: var(--color-border);
 }
 
 .edit-profile h2 {
-    color: var(--color-text-muted);
+    color: var(--color-text);
 }
 
 .edit-profile-subtitle {
@@ -17,38 +17,13 @@
 .edit-profile-section {
     color: var(--color-text);
     font-weight: 600;
-    border-bottom: 1px solid var(--color-golden-grass);
+    border-bottom: 1px solid var(--color-border);
     padding-bottom: var(--space-1);
 }
 
 .edit-profile .form-label {
-    color: var(--color-text-muted);
     font-size: var(--font-size-sm);
     margin-bottom: var(--space-1);
-}
-
-.edit-profile .form-control,
-.edit-profile .input-group-text {
-    background-color: var(--color-card-cream);
-    border-color: var(--color-golden-grass);
-    color: var(--color-text);
-}
-
-.edit-profile .form-control[readonly] {
-    background-color: var(--color-dust);
-}
-
-.edit-profile .form-control:focus {
-    border-color: var(--color-ochre);
-    box-shadow: 0 0 0 0.2rem rgba(224, 149, 78, 0.35);
-}
-
-.edit-profile .form-control.is-invalid {
-    border-color: var(--color-danger);
-}
-
-.edit-profile .form-text {
-    color: var(--color-text-muted);
 }
 
 .edit-profile-avatar {
@@ -56,11 +31,11 @@
     height: 5rem;
     object-fit: cover;
     flex-shrink: 0;
-    border: 2px solid var(--color-golden-grass);
+    border: 2px solid var(--color-border);
 }
 
 .edit-profile-avatar--empty {
-    background: var(--color-brand);
+    background: var(--color-surface-muted);
     color: var(--color-text);
     font-size: var(--font-size-xl);
     font-weight: 700;
@@ -68,31 +43,4 @@
 
 .edit-profile-link {
     color: var(--color-text-muted);
-}
-
-.edit-profile .btn-save {
-    background: var(--color-brand);
-    border-color: var(--color-ochre);
-    color: var(--color-text);
-    font-weight: 600;
-}
-
-.edit-profile .btn-save:hover:not(:disabled) {
-    background: var(--color-burnt-sienna);
-    border-color: var(--color-burnt-sienna);
-}
-
-.edit-profile .btn-save:disabled {
-    opacity: 0.6;
-}
-
-.edit-profile .btn-cancel {
-    background: var(--color-card-cream);
-    border: 1px solid var(--color-golden-grass);
-    color: var(--color-text);
-    font-weight: 600;
-}
-
-.edit-profile .btn-cancel:hover {
-    background: var(--color-dust);
 }

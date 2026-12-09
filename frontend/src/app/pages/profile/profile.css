@@ -8,11 +8,11 @@
   height: 4.5rem;
   object-fit: cover;
   flex-shrink: 0;
-  border: 2px solid var(--color-ochre);
+  border: 2px solid var(--color-border);
 }
 
 .profile-avatar--empty {
-  background: var(--color-brand);
+  background: var(--color-surface-muted);
   color: var(--color-text);
   font-size: var(--font-size-xl);
   font-weight: 700;
@@ -25,7 +25,7 @@
 }
 
 .profile-username {
-  color: var(--color-ochre);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
@@ -35,10 +35,6 @@
 }
 
 .profile-edit-btn {
-  background: #ffffff;
-  border: 1px solid var(--color-golden-grass);
-  color: var(--color-text);
-  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -48,8 +44,8 @@
 }
 
 .profile-stats {
-  background: var(--color-amber-sky);
-  border-color: var(--color-golden-grass);
+  background: var(--color-surface-muted);
+  border-color: var(--color-border);
 }
 
 .profile-stats__number {
@@ -67,19 +63,19 @@
 }
 
 .profile-subtitle {
-  color: var(--color-ochre);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
 .profile-count {
-  color: var(--color-ochre);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
 
 .profile-info {
-  background: #ffffff;
-  border-color: var(--color-golden-grass);
+  background: var(--color-surface);
+  border-color: var(--color-border);
 }
 
 .profile-label {
@@ -95,9 +91,6 @@
 .profile-add-btn {
   width: 3rem;
   height: 3rem;
-  background: var(--color-ochre);
-  border-color: var(--color-ochre);
-  color: var(--color-text);
   font-size: var(--font-size-xl);
   font-weight: 700;
   line-height: 1;
@@ -109,23 +102,7 @@
   opacity: 0.6;
 }
 
-.btn-logout {
-  background: var(--color-card-cream);
-  border-color: var(--color-burnt-sienna);
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.btn-logout:hover {
-  background: var(--color-burnt-sienna);
-  color: var(--color-text);
-}
-
-.profile-edit-btn:hover {
-    background: var(--color-dust);
-    border-color: var(--color-ochre);
-    color: var(--color-text);
-}
+/* Logout and edit buttons use shared .btn-quiet styles from template. */
 
 .profile-recipe-link {
   color: inherit;
@@ -135,8 +112,8 @@
 }
 
 .profile-recipe {
-  background: #ffffff;
-  border-color: var(--color-golden-grass);
+  background: var(--color-surface);
+  border-color: var(--color-border);
   overflow: hidden;
   transition: box-shadow 150ms ease, transform 150ms ease;
 }
@@ -152,7 +129,7 @@
 }
 
 .profile-recipe__image--empty {
-  background: var(--color-dust);
+  background: var(--color-surface-muted);
 }
 
 .profile-recipe__name {
@@ -163,6 +140,6 @@
 .profile-recipe__draft {
   top: var(--space-2);
   left: var(--space-2);
-  background: var(--color-text);
-  color: #ffffff;
+  background: var(--color-brand);
+  color: var(--color-accent-text);
 }

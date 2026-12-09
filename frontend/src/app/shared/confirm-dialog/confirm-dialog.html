@@ -18,14 +18,14 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn confirm-dialog__cancel" (click)="cancelled.emit()">
+                <button type="button" class="btn btn-quiet confirm-dialog__cancel" (click)="cancelled.emit()">
                     {{ cancelLabel() }}
                 </button>
                 <button
                     type="button"
                     class="btn"
                     [class.btn-danger]="danger()"
-                    [class.confirm-dialog__confirm]="!danger()"
+                    [class.btn-brand]="!danger()" [class.confirm-dialog__confirm]="!danger()"
                     (click)="confirmed.emit()"
                 >
                     {{ confirmLabel() }}

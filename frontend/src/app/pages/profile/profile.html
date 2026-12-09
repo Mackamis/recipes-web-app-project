@@ -16,7 +16,7 @@
                 <p class="profile-username mb-0">&#64;{{ user.username }}</p>
             </div>
 
-            <a routerLink="/profile/edit" class="btn btn-sm profile-edit-btn">
+            <a routerLink="/profile/edit" class="btn btn-sm btn-quiet profile-edit-btn">
                 Edit profile
             </a>
         </div>
@@ -144,7 +144,7 @@
         <div class="d-flex justify-content-end mb-4">
             <a
                 routerLink="/recipes/new"
-                class="btn profile-add-btn rounded-circle d-flex align-items-center justify-content-center"
+                class="btn btn-brand profile-add-btn rounded-circle d-flex align-items-center justify-content-center"
                 title="Add recipe"
                 aria-label="Add recipe"
             >
@@ -152,6 +152,6 @@
             </a>
         </div>
 
-        <button type="button" class="btn btn-logout w-100" (click)="logout()">Logout</button>
+        <button type="button" class="btn btn-quiet w-100" (click)="logout()">Logout</button>
     </div>
 }

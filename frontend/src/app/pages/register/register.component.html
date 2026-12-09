@@ -229,14 +229,22 @@
                     </div>
                 </div>
 
-                <button class="btn btn-register w-100 mt-4" type="submit">Register</button>
+                <button class="btn btn-register w-100 mt-4" type="submit" [disabled]="loading()">
+                    @if (loading()) {
+                        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                        <span role="status">Registering...</span>
+                    } @else {
+                        Register
+                    }
+                </button>
 
-                @if (errorMessage) {
-                    <div class="alert alert-danger mt-3 mb-0" role="alert">{{ errorMessage }}</div>
+                @if (errorMessage()) {
+                    <div class="alert alert-danger mt-3 mb-0" role="alert">{{ errorMessage() }}</div>
                 }
-                @if (successMessage) {
+                
+                @if (successMessage()) {
                     <div class="alert alert-success mt-3 mb-0" role="alert">
-                        {{ successMessage }} <a routerLink="/login" class="alert-link">Log in</a>
+                        {{ successMessage() }} <a routerLink="/login" class="alert-link">Log in</a>
                     </div>
                 }
 

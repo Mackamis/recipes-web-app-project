@@ -40,11 +40,18 @@
             </div>
         </div>
 
-        <button class="btn btn-login w-100" type="submit">Login</button>
-
-        @if (errorMessage) {
+        <button class="btn btn-login w-100" type="submit" [disabled]="loading()">
+            @if (loading()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                <span role="status">Logging in...</span>
+            } @else {
+                Login
+            }
+        </button>
+        
+        @if (errorMessage()) {
             <div class="alert alert-danger mt-3 mb-0" role="alert">
-            {{ errorMessage }}
+            {{ errorMessage() }}
             </div>
         }
 

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { UserService } from '../../user.service';
@@ -14,7 +14,9 @@ export class Login {
   private userService = inject(UserService);
   private router = inject(Router);
 
-  errorMessage = '';
+  readonly errorMessage = signal('');
+  readonly loading = signal(false); // true dok čekamo odgovor bekenda
+
   submitted = false;
   showPassword = false;
 
@@ -34,21 +36,29 @@ export class Login {
 
   onSubmit(): void {
     this.submitted = true;
-    this.errorMessage = '';
+    this.errorMessage.set('');
 
-    if (this.form.invalid) {
+    // ne saljemo zahtev ako forma nije validna ili ako prethodni još traje
+    if (this.form.invalid || this.loading()) {
       return;
     }
 
     const { identifier, password } = this.form.getRawValue();
-    const error = this.userService.login(identifier, password);
+    this.loading.set(true);
 
-    if (error) {
-      this.errorMessage = error;
-      this.form.controls.password.reset();
-      return;
-    }
-
-    this.router.navigateByUrl('/');
+    // zahtev se salje tek kada uradimo subscribe()
+    this.userService.login(identifier, password).subscribe({
+      next: () => {
+        this.loading.set(false);
+        this.router.navigateByUrl('/');
+      },
+      error: err => {
+        this.loading.set(false);
+        this.errorMessage.set(
+          this.userService.getErrorMessage(err, 'Wrong username/email or password.'),
+        );
+        this.form.controls.password.reset();
+      },
+    });
   }
 }

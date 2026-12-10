@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {
     AbstractControl,
@@ -40,8 +40,10 @@ export class RegisterComponent {
 
     submitted = false;          // is register button clicked
     showPassword = false;
-    successMessage = '';
-    errorMessage = '';
+
+    readonly successMessage = signal('');
+    readonly errorMessage = signal('');
+    readonly loading = signal(false);   // true dok cekamo odgovor bekenda
     profileImage: string | null = null;
     imageError = '';
     form = this.fb.nonNullable.group(
@@ -134,33 +136,42 @@ export class RegisterComponent {
 
     onSubmit(fileInput: HTMLInputElement): void {
         this.submitted = true;
-        this.successMessage = '';
-        this.errorMessage = '';
+        this.successMessage.set('');
+        this.errorMessage.set('');
 
-        if (this.form.invalid) {
+        // ne saljemo zahtev ako forma nije validna ili ako prethodni jos traje
+        if (this.form.invalid || this.loading()) {
             this.form.markAllAsTouched();
             return;
         }
         const { confirmPassword, ...data } = this.form.getRawValue();
 
-        const error = this.userService.register({
-            ...data,
-            fullName: data.fullName.trim(),
-            username: data.username.trim(),
-            email: data.email.trim(),
-            phone: data.phone.trim(),
-            region: data.region.trim(),
-            profileImage: this.profileImage,
-        });
-
-        if (error) {
-            this.errorMessage = error;
-            return;
-        }
-
-        this.successMessage = 'Registered successfully!';
-        this.form.reset();
-        this.removeImage(fileInput);
-        this.submitted = false;
+        this.loading.set(true);
+        // zahtev se salje tek kada uradimo subscribe
+        this.userService
+            .register({
+                ...data,
+                fullName: data.fullName.trim(),
+                username: data.username.trim(),
+                email: data.email.trim(),
+                phone: data.phone.trim(),
+                region: data.region.trim(),
+                profileImage: this.profileImage,
+            })
+            .subscribe({
+                next: () => {
+                    this.loading.set(false);
+                    this.successMessage.set('Registered successfully!');
+                    this.form.reset();
+                    this.removeImage(fileInput);
+                    this.submitted = false;
+                },
+                error: err => {
+                    this.loading.set(false);
+                    this.errorMessage.set(
+                        this.userService.getErrorMessage(err, 'Registration failed. Please try again.'),
+                    );
+                },
+            });
     }
 }

@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, catchError, switchMap, tap, throwError } from 'rxjs';
 
 export type DietaryPreference =
     | 'NO_RESTRICTIONS'
@@ -37,81 +39,60 @@ export interface User {
 export type NewUser = Omit<User, 'memberSince' | 'role'>;
 export type LoggedInUser = Omit<User, 'password'>;
 export type ProfileUpdate = Pick<User, 'region' | 'bio' | 'profileImage'>;
+
+// odgovor bekenda na POST /auth/login
+interface UserTokenState {
+    accessToken: string;
+    expiresIn: number; // trajanje tokena u milisekundama
+}
+
+// adresa Spring Boot bekenda
+const API_URL = 'http://localhost:8080';
+
+// ključevi pod kojima u localStorage čuvamo podatke o sesiji
 const CURRENT_USER_KEY = 'currentUser';
-const USERS_KEY = 'users';  // mock user database
+const TOKEN_KEY = 'accessToken';
+const TOKEN_EXPIRES_AT_KEY = 'accessTokenExpiresAt';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-    // mock user database
-    private users: User[] = this.loadUsers();
-
-    constructor() {
-        let changed = false;
-        this.users = this.users.map(user => {
-            if (user.role) return user;
-            changed = true;
-            return { ...user, role: 'USER' as const };
-        });
-
-        // A predefined administrator account is available for the frontend demo
-        if (!this.users.some(user => user.role === 'ADMIN')) {
-            this.users.push({
-                fullName: 'Recipe Administrator',
-                username: 'recipes-admin',
-                email: 'admin@recipes.local',
-                phone: '',
-                region: 'Global',
-                dietaryPreference: 'NO_RESTRICTIONS',
-                bio: '',
-                profileImage: null,
-                memberSince: '2026-12-02T00:00:00.000Z',
-                password: 'Admin123!',
-                role: 'ADMIN',
-            });
-            changed = true;
-        }
-
-        if (changed) this.saveUsers();
-    }
-
+    private http = inject(HttpClient);
     readonly currentUser = signal<LoggedInUser | null>(this.loadCurrentUser());
-    register(user: NewUser): string | null {
-        if (this.users.some(u => u.username === user.username)) {
-            return 'Username is taken.';
-        }
-        if (this.users.some(u => u.email.toLowerCase() === user.email.toLowerCase())) {
-            return 'Email is already registered.';
-        }
 
-        this.users.push({ ...user, memberSince: new Date().toISOString(), role: 'USER' });
-        this.saveUsers();
-        return null;
+    register(user: NewUser): Observable<LoggedInUser> {
+        return this.http.post<LoggedInUser>(`${API_URL}/auth/signup`, user);
     }
 
-    login(identifier: string, password: string): string | null {
-        const value = identifier.trim();
-        const user = this.users.find(
-            u =>
-                (u.username === value || u.email.toLowerCase() === value.toLowerCase()) &&
-                u.password === password,
-        );
-
-        if (!user) {
-            return 'Wrong username/email or password.';
-        }
-
-        const { password: _password, ...publicUser } = user.role ? user : { ...user, role: 'USER' as const };
-        try {
-            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(publicUser));
-        } catch {
-        }
-        this.currentUser.set(publicUser);
-        return null;
+    login(identifier: string, password: string): Observable<LoggedInUser> {
+        return this.http
+            .post<UserTokenState>(`${API_URL}/auth/login`, {
+                username: identifier.trim(),
+                password,
+            })
+            .pipe(
+                tap(response => this.saveToken(response)),
+                switchMap(() => this.http.get<LoggedInUser>(`${API_URL}/api/whoami`)), // salje sledeci token kada stigne zahtev
+                tap(user => this.setCurrentUser(user)),
+                catchError(err => {
+                    this.clearSession();
+                    return throwError(() => err);
+                }),
+            );
     }
 
     logout(): void {
-        localStorage.removeItem(CURRENT_USER_KEY);
-        this.currentUser.set(null);
+        this.clearSession();
+    }
+
+    // Vraća JWT token ako postoji i nije istekao, inače null
+    getToken(): string | null {
+        const token = localStorage.getItem(TOKEN_KEY);
+        const expiresAt = Number(localStorage.getItem(TOKEN_EXPIRES_AT_KEY));
+
+        if (!token || !expiresAt || Date.now() >= expiresAt) {
+            return null;
+        }
+        return token;
     }
 
     updateProfile(changes: ProfileUpdate): string | null {
@@ -120,43 +101,53 @@ export class UserService {
             return 'You are not logged in.';
         }
 
-        const index = this.users.findIndex(u => u.username === current.username);
-        if (index === -1) {
-            return 'User not found.';
-        }
-        
-        const updated: User = { ...this.users[index], ...changes };
-        this.users = this.users.map((u, i) => (i === index ? updated : u));
-        this.saveUsers();
-        const { password: _password, ...publicUser } = updated;
-        try {
-            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(publicUser));
-        } catch {
-            console.warn('Could not save current user to localStorage.');
-        }
-        this.currentUser.set(publicUser);
+        this.setCurrentUser({ ...current, ...changes });
         return null;
     }
 
-    private saveUsers(): void {
-        try {
-            localStorage.setItem(USERS_KEY, JSON.stringify(this.users));
-        } catch {
-            console.warn('Could not save users to localStorage (storage may be full).');
+    getErrorMessage(err: unknown, fallback: string): string {
+        if (err instanceof HttpErrorResponse) {
+            // status 0 = zahtev nije ni stigao do servera
+            if (err.status === 0) {
+                return 'Server is not reachable. Is the backend running?';
+            }
+            if (typeof err.error?.message === 'string') {
+                return err.error.message;
+            }
         }
+        return fallback;
     }
 
-    private loadUsers(): User[] {
+    private saveToken(response: UserTokenState): void {
+        localStorage.setItem(TOKEN_KEY, response.accessToken);
+        localStorage.setItem(TOKEN_EXPIRES_AT_KEY, String(Date.now() + response.expiresIn));
+    }
+
+    // upisuje korisnika i u signal i u localStorage (da prezivi osvežavanje stranice)
+    private setCurrentUser(user: LoggedInUser): void {
         try {
-            const raw = localStorage.getItem(USERS_KEY);
-            return raw ? (JSON.parse(raw) as User[]) : [];
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
         } catch {
-            return [];
+            console.warn('Could not save current user to localStorage (storage may be full).');
         }
+        this.currentUser.set(user);
+    }
+
+    private clearSession(): void {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(TOKEN_EXPIRES_AT_KEY);
+        localStorage.removeItem(CURRENT_USER_KEY);
+        this.currentUser.set(null);
     }
 
     private loadCurrentUser(): LoggedInUser | null {
         try {
+            if (!this.getToken()) {
+                localStorage.removeItem(TOKEN_KEY);
+                localStorage.removeItem(TOKEN_EXPIRES_AT_KEY);
+                localStorage.removeItem(CURRENT_USER_KEY);
+                return null;
+            }
             const raw = localStorage.getItem(CURRENT_USER_KEY);
             if (!raw) return null;
             const user = JSON.parse(raw) as LoggedInUser;

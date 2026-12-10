@@ -6,6 +6,7 @@ import rs.ac.uns.ftn.recipes.model.User;
 public interface UserService {
 
     User findByUsername(String username);
-
+    boolean usernameExists(String username);
+    boolean emailExists(String email);
     User save(UserRequest userRequest);
 }

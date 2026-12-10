@@ -27,17 +27,32 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public boolean usernameExists(String username) {
+        return userRepository.existsByUsername(username.trim());
+    }
+
+    @Override
+    public boolean emailExists(String email) {
+        return userRepository.existsByEmailIgnoreCase(email.trim());
+    }
+
+    @Override
     public User save(UserRequest req) {
         User u = new User();
-        u.setUsername(req.getUsername());
+
+        u.setFullName(req.getFullName().trim());
+        u.setUsername(req.getUsername().trim());
+        u.setEmail(req.getEmail().trim());
+        u.setPhone(req.getPhone().trim());
+        u.setRegion(req.getRegion().trim());
+        u.setDietaryPreference(req.getDietaryPreference());
+        u.setBio(req.getBio() == null ? "" : req.getBio().trim());
+        u.setProfileImage(req.getProfileImage());
         // lozinka se čuva samo kao BCrypt hash
         u.setPassword(passwordEncoder.encode(req.getPassword()));
-        u.setEmail(req.getEmail());
-        u.setPhone(req.getPhone());
-        u.setRegion(req.getRegion());
-        u.setBio(req.getBio());
         u.setEnabled(true);
         u.setRoles(roleRepository.findByName("ROLE_USER"));
+        // memberSince se postavlja automatski u User.onCreate() (@PrePersist)
         return userRepository.save(u);
     }
 }

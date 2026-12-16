@@ -21,7 +21,15 @@
           }
 
           @if (currentUser(); as user) {
-              <li class="nav-item">
+            <li class="nav-item">
+              <a class="button app-navbar__action app-navbar__notification-link" routerLink="/notifications">
+                Notifications
+                @if (unreadNotifications() > 0) {
+                  <span class="notification-count">{{ unreadNotifications() > 99 ? '99+' : unreadNotifications() }}</span>
+                }
+              </a>
+            </li>
+            <li class="nav-item">
               <a
                 class="app-navbar__profile-link d-flex align-items-center gap-2 text-decoration-none"
                 routerLink="/profile"
@@ -55,6 +63,16 @@
     </nav>
   </header>
 
+  @if (toastNotification(); as notification) {
+    <div class="app-notification-toast" role="status" aria-live="polite">
+      <a routerLink="/notifications" (click)="dismissNotificationToast()">
+        <strong>{{ notification.title }}</strong>
+        <span>{{ notification.message }}</span>
+      </a>
+      <button type="button" (click)="dismissNotificationToast()" aria-label="Dismiss notification">×</button>
+    </div>
+  }
+
   <main class="app-main" id="main-content">
     <router-outlet />
   </main>
@@ -69,6 +87,11 @@
           <li class="nav-item">
             <a class="nav-link px-2" routerLink="/browse">Browse</a>
           </li>
+          @if (currentUser()) {
+            <li class="nav-item">
+              <a class="nav-link px-2" routerLink="/notifications">Notifications</a>
+            </li>
+          }
           <li class="nav-item">
             <a class="nav-link px-2" routerLink="/register">Register</a>
           </li>

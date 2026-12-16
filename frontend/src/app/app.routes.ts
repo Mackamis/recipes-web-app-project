@@ -11,6 +11,7 @@ import { recipeOwnerGuard } from './recipe-owner.guard';
 import { authGuard } from './auth.guard';
 import { adminGuard } from './admin/admin.guard';
 import { AdminCatalog } from './pages/admin-catalog/admin-catalog';
+import { Notifications } from './pages/notifications/notifications';
 
 export const routes: Routes = [
     { path: '', component: Home },
@@ -18,6 +19,7 @@ export const routes: Routes = [
     { path: 'register', component: RegisterComponent },
     { path: 'login', component: Login },
     { path: 'profile/edit', component: EditProfile, canActivate: [authGuard] },
+    { path: 'notifications', component: Notifications, canActivate: [authGuard] },
     { path: 'recipes/new', component: AddRecipe, canActivate: [authGuard] },
     { path: 'recipes/:id', component: RecipeView },
     { path: 'recipes/:id/edit', component: AddRecipe, canActivate: [recipeOwnerGuard] },

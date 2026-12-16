@@ -1,0 +1,50 @@
+<main class="my-reports">
+    <header class="my-reports__header">
+        <div>
+            <p class="my-reports__eyebrow">YOUR ACTIVITY</p>
+            <h1>My reports</h1>
+            <p class="my-reports__description">Review the content you reported and its current status.</p>
+        </div>
+        <a routerLink="/profile" class="btn btn-quiet">Back to profile</a>
+    </header>
+
+    @if (errorMessage) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+    }
+    @if (successMessage) {
+        <div class="alert alert-success" role="status">{{ successMessage }}</div>
+    }
+
+    <section class="my-reports__list" aria-label="Your content reports">
+        @for (report of reports(); track report.id) {
+            <article class="my-report">
+                <div class="my-report__topline">
+                    <div>
+                        <span class="my-report__type">{{ contentTypeLabel(report.contentType) }}</span>
+                        <h2>{{ report.contentLabel }}</h2>
+                    </div>
+                    <span class="my-report__status" [class]="'my-report__status my-report__status--' + report.status.toLowerCase()">
+                        {{ statusLabel(report.status) }}
+                    </span>
+                </div>
+
+                <p class="my-report__reason">{{ report.reason }}</p>
+                <div class="my-report__footer">
+                    <time [attr.datetime]="report.submittedAt">Submitted {{ report.submittedAt | date:'medium' }}</time>
+                    @if (report.status === 'NEW') {
+                        <button type="button" class="btn btn-sm btn-quiet" (click)="withdraw(report)">
+                            Withdraw report
+                        </button>
+                    }
+                </div>
+            </article>
+        } @empty {
+            <div class="my-reports__empty">
+                <span aria-hidden="true">⚑</span>
+                <h2>No reports yet</h2>
+                <p>Reports you submit will appear here with their latest status.</p>
+                <a routerLink="/browse" class="btn btn-brand">Browse recipes</a>
+            </div>
+        }
+    </section>
+</main>

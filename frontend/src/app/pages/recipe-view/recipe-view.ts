@@ -5,7 +5,10 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeService } from '../../recipes/recipe.service';
 import { UserService } from '../../user.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { ReportDialog } from '../../shared/report-dialog/report-dialog';
 import { RecipeDetails, RecipeIngredient } from '../../recipes/recipe-details.model';
+import { ContentReportService } from '../../reports/content-report.service';
+import { ContentReportTarget, ReportableContentType } from '../../reports/content-report.model';
 
 const MIN_SERVINGS = 1;
 const MAX_SERVINGS = 20;
@@ -18,7 +21,7 @@ const FRACTIONS: Record<string, string> = {
 
 @Component({
     selector: 'app-recipe-view',
-    imports: [RouterLink, ConfirmDialog],
+    imports: [RouterLink, ConfirmDialog, ReportDialog],
     templateUrl: './recipe-view.html',
     styleUrl: './recipe-view.css',
 })
@@ -28,9 +31,14 @@ export class RecipeView {
     private location = inject(Location);
     private router = inject(Router);
     private userService = inject(UserService);
+    private reportService = inject(ContentReportService);
     readonly recipeId = this.route.snapshot.paramMap.get('id') ?? '';
     readonly recipeData = signal<RecipeDetails | null>(null);
     readonly loadError = signal('');
+    readonly currentUser = this.userService.currentUser;
+    readonly reportTarget = signal<ContentReportTarget | null>(null);
+    readonly reportError = signal('');
+    readonly reportSuccess = signal('');
 
     // dugmad "Edit" i "Delete" vidi samo ulogovani korisnik koji je autor recepta
     readonly canManage = this.recipeService.isOwnedBy(
@@ -127,6 +135,27 @@ export class RecipeView {
 
     toggleSaved(): void {
         this.isSaved.update(value => !value);
+    }
+
+    openReport(contentType: ReportableContentType, contentId: string, contentLabel: string): void {
+        this.reportError.set('');
+        this.reportSuccess.set('');
+        this.reportTarget.set({ contentType, contentId, contentLabel });
+    }
+
+    submitReport(reason: string): void {
+        const target = this.reportTarget();
+        if (!target) return;
+
+        try {
+            this.reportService.create(target, reason);
+            this.reportTarget.set(null);
+            this.reportSuccess.set('Your report has been submitted. Track its status in My reports.');
+        } catch (error) {
+            this.reportError.set(
+                error instanceof Error ? error.message : 'Your report could not be submitted.',
+            );
+        }
     }
 
     private formatIngredient(ingredient: RecipeIngredient, factor: number): string {

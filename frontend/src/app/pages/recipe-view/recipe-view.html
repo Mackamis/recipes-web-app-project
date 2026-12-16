@@ -6,17 +6,32 @@
         </button>
                 <span class="recipe-view__topbar-title">Recipe</span>
 
-        <!-- dugmad za autora recepta -->
-        @if (canManage) {
+        @if (currentUser()) {
             <div class="ms-auto d-flex gap-2">
-                <!-- IZMENA: recipeId umesto recipe.id, jer recept mozda jos nije ucitan -->
-                <a [routerLink]="['/recipes', recipeId, 'edit']" class="btn btn-sm btn-quiet recipe-view__action">Edit</a>
-                <button type="button" class="btn btn-sm btn-quiet recipe-view__action" (click)="showDeleteDialog.set(true)">
-                    Delete
+                <button
+                    type="button"
+                    class="btn btn-sm btn-quiet recipe-view__action"
+                    (click)="openReport('RECIPE', recipeId, recipeData()?.name ?? 'Recipe')"
+                >
+                    Report recipe
                 </button>
+                @if (canManage) {
+                    <a [routerLink]="['/recipes', recipeId, 'edit']" class="btn btn-sm btn-quiet recipe-view__action">Edit</a>
+                    <button type="button" class="btn btn-sm btn-quiet recipe-view__action" (click)="showDeleteDialog.set(true)">
+                        Delete
+                    </button>
+                }
             </div>
         }
+
     </div>
+
+    @if (reportError()) {
+        <div class="alert alert-danger m-4 mb-0" role="alert">{{ reportError() }}</div>
+    }
+    @if (reportSuccess()) {
+        <div class="alert alert-success m-4 mb-0" role="status">{{ reportSuccess() }}</div>
+    }
 
     <!-- Greska pri brisanju (Bootstrap: alert alert-danger) -->
     @if (deleteError()) {
@@ -41,6 +56,15 @@
                 >
                     {{ isSaved() ? '♥' : '♡' }}
                 </button>
+                @if (currentUser()) {
+                    <button
+                        type="button"
+                        class="btn recipe-view__photo-report position-absolute"
+                        (click)="openReport('PHOTO', recipe.id, 'Photo on ' + recipe.name)"
+                    >
+                        Report photo
+                    </button>
+                }
             </div>
 
             <p class="recipe-view__eyebrow mt-3 mb-1">{{ recipe.mealType }}</p>
@@ -178,5 +202,14 @@
         [danger]="true"
         (confirmed)="confirmDelete()"
         (cancelled)="showDeleteDialog.set(false)"
+    />
+}
+
+@if (reportTarget(); as target) {
+    <app-report-dialog
+        [target]="target"
+        [error]="reportError()"
+        (submitted)="submitReport($event)"
+        (closed)="reportTarget.set(null)"
     />
 }

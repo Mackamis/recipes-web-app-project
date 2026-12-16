@@ -1,0 +1,124 @@
+.my-reports {
+    max-width: 56rem;
+    margin: var(--space-5) auto;
+    padding: 0 var(--space-3);
+}
+
+.my-reports__header,
+.my-report__topline,
+.my-report__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.my-reports__header {
+    margin-bottom: var(--space-4);
+}
+
+.my-reports__eyebrow,
+.my-report__type {
+    margin-bottom: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.my-reports__header h1,
+.my-report h2 {
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.my-reports__description {
+    margin-bottom: 0;
+    color: var(--color-text-muted);
+}
+
+.my-reports__list {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.my-report {
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.my-report h2 {
+    margin: 0;
+    font-size: var(--font-size-md);
+}
+
+.my-report__status {
+    flex-shrink: 0;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+}
+
+.my-report__status--accepted {
+    background: #e4f2e7;
+    color: #236239;
+}
+
+.my-report__status--rejected {
+    background: #f7e8e5;
+    color: #8d342b;
+}
+
+.my-report__status--withdrawn {
+    color: var(--color-text-muted);
+}
+
+.my-report__reason {
+    margin: var(--space-3) 0;
+    color: var(--color-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.my-report__footer {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.my-reports__empty {
+    padding: var(--space-5);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.my-reports__empty > span {
+    display: block;
+    margin-bottom: var(--space-2);
+    color: var(--color-brand);
+    font-size: 2rem;
+}
+
+.my-reports__empty h2 {
+    color: var(--color-text);
+    font-size: var(--font-size-lg);
+}
+
+@media (max-width: 575px) {
+    .my-reports__header,
+    .my-report__topline,
+    .my-report__footer {
+        align-items: flex-start;
+    }
+
+    .my-reports__header {
+        flex-direction: column;
+    }
+}

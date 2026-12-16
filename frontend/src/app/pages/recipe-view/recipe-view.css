@@ -59,6 +59,21 @@
     color: var(--color-danger);
 }
 
+.recipe-view__photo-report {
+    right: var(--space-3);
+    bottom: var(--space-3);
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+}
+
+.recipe-view__photo-report:hover {
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+}
+
 .recipe-view__eyebrow {
     color: var(--color-text-muted);
     font-size: 0.75rem;

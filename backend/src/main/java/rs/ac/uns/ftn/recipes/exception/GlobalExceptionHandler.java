@@ -28,6 +28,13 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", ex.getMessage()));
     }
 
+    // trazeni podatak ne postoji (npr. recept sa tim id-jem), 404 not found
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNotFound(ResourceNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", ex.getMessage()));
+    }
+
     // neko polje zahteva nije proslo validaciju, 400 bas request
     // vraca se poruka prvog nevalidnog polja
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -1,10 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeService } from '../../recipes/recipe.service';
 import { UserService } from '../../user.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
-import { RecipeIngredient } from '../../recipes/recipe-details.model';
+import { RecipeDetails, RecipeIngredient } from '../../recipes/recipe-details.model';
 
 const MIN_SERVINGS = 1;
 const MAX_SERVINGS = 20;
@@ -27,8 +28,10 @@ export class RecipeView {
     private location = inject(Location);
     private router = inject(Router);
     private userService = inject(UserService);
-    private readonly recipeId = this.route.snapshot.paramMap.get('id') ?? '';
-    readonly recipe = this.recipeService.getRecipeDetails(this.recipeId);
+    readonly recipeId = this.route.snapshot.paramMap.get('id') ?? '';
+    readonly recipeData = signal<RecipeDetails | null>(null);
+    readonly loadError = signal('');
+
     // dugmad "Edit" i "Delete" vidi samo ulogovani korisnik koji je autor recepta
     readonly canManage = this.recipeService.isOwnedBy(
         this.recipeId,
@@ -36,15 +39,49 @@ export class RecipeView {
     );
     readonly showDeleteDialog = signal(false);
     readonly deleteError = signal('');
-    readonly servings = signal(this.recipe.servings);
+    readonly servings = signal(1);
+
     readonly scaledIngredients = computed(() => {
-        const factor = this.servings() / this.recipe.servings;
-        return this.recipe.ingredients.map(ingredient => this.formatIngredient(ingredient, factor));
+        const recipe = this.recipeData();
+        if (!recipe) {
+            return [];
+        }
+        const factor = this.servings() / recipe.servings;
+        return recipe.ingredients.map(ingredient => this.formatIngredient(ingredient, factor));
     });
 
     readonly checkedIngredients = signal<ReadonlySet<number>>(new Set());
 
     readonly isSaved = signal(false);
+
+    constructor() {
+        this.loadRecipe();
+    }
+
+    private loadRecipe(): void {
+        if (this.recipeService.isBackendId(this.recipeId)) {
+            this.recipeService.fetchRecipe(this.recipeId).subscribe({
+                next: recipe => this.showRecipe(recipe),
+                error: err => {
+                    // 401 = korisnik nije prijavljen
+                    if (err instanceof HttpErrorResponse && err.status === 401) {
+                        this.loadError.set('Please log in to see this recipe.');
+                        return;
+                    }
+                    this.loadError.set(
+                        this.userService.getErrorMessage(err, 'Recipe could not be loaded.'),
+                    );
+                },
+            });
+        } else {
+            this.showRecipe(this.recipeService.getRecipeDetails(this.recipeId));
+        }
+    }
+
+    private showRecipe(recipe: RecipeDetails): void {
+        this.recipeData.set(recipe);
+        this.servings.set(recipe.servings);
+    }
 
     goBack(): void {
         this.location.back();

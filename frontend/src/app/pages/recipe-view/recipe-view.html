@@ -9,7 +9,8 @@
         <!-- dugmad za autora recepta -->
         @if (canManage) {
             <div class="ms-auto d-flex gap-2">
-                <a [routerLink]="['/recipes', recipe.id, 'edit']" class="btn btn-sm btn-quiet recipe-view__action">Edit</a>
+                <!-- IZMENA: recipeId umesto recipe.id, jer recept mozda jos nije ucitan -->
+                <a [routerLink]="['/recipes', recipeId, 'edit']" class="btn btn-sm btn-quiet recipe-view__action">Edit</a>
                 <button type="button" class="btn btn-sm btn-quiet recipe-view__action" (click)="showDeleteDialog.set(true)">
                     Delete
                 </button>
@@ -22,6 +23,8 @@
         <div class="alert alert-danger m-4 mb-0" role="alert">{{ deleteError() }}</div>
     }
 
+    <!-- sadrzaj se prikazuje tek kada recept stigne -->
+    @if (recipeData(); as recipe) {
     <div class="row g-4 recipe-view__content">
 
         <div class="col-12 col-lg-5">
@@ -156,6 +159,15 @@
             </section>
         </div>
     </div>
+    } @else if (loadError()) {
+        <div class="alert alert-danger m-4" role="alert">{{ loadError() }}</div>
+    } @else {
+        <div class="d-flex justify-content-center py-5">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading recipe...</span>
+            </div>
+        </div>
+    }
 </article>
 
 @if (showDeleteDialog()) {

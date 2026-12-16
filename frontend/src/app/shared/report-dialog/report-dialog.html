@@ -1,0 +1,57 @@
+<div class="report-dialog__backdrop" (click)="closeOnBackdrop($event)">
+    <section
+        class="report-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-dialog-title"
+    >
+        <div class="report-dialog__header">
+            <div>
+                <p class="report-dialog__eyebrow mb-1">CONTENT REPORT</p>
+                <h2 id="report-dialog-title" class="report-dialog__title">Report {{ target().contentLabel }}</h2>
+            </div>
+            <button type="button" class="report-dialog__close" aria-label="Close" (click)="closed.emit()">
+                ×
+            </button>
+        </div>
+
+        <p class="report-dialog__description">
+            Tell us why this content should be reviewed. Your report will be visible to you in My reports.
+        </p>
+
+        @if (error()) {
+            <div class="alert alert-danger" role="alert">{{ error() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()">
+            <label for="report-reason" class="form-label">Reason</label>
+            <textarea
+                id="report-reason"
+                class="form-control report-dialog__reason"
+                formControlName="reason"
+                maxlength="1000"
+                rows="5"
+                required
+                aria-describedby="report-reason-help"
+                [attr.aria-invalid]="reason.touched && (!reason.value.trim() || reason.invalid)"
+            ></textarea>
+            <div id="report-reason-help" class="report-dialog__hint">
+                @if (reason.touched && !reason.value.trim()) {
+                    <span class="text-danger">Please provide a reason.</span>
+                } @else if (reason.invalid && reason.touched) {
+                    <span class="text-danger">The reason must be 1000 characters or fewer.</span>
+                } @else {
+                    <span>Maximum 1000 characters.</span>
+                }
+                <span>{{ reason.value.length }}/1000</span>
+            </div>
+
+            <div class="report-dialog__actions">
+                <button type="button" class="btn btn-quiet" (click)="closed.emit()">Cancel</button>
+                <button type="submit" class="btn btn-brand" [disabled]="reason.invalid || !reason.value.trim()">
+                    Submit report
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

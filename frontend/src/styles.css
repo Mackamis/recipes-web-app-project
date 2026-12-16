@@ -15,6 +15,8 @@
   --color-accent: var(--color-brand);
   --color-accent-text: #fffbf2;
   --color-danger: #b3261e;
+  --color-danger-surface: #fbe9e7;
+  --color-danger-border: #e6aaa5;
   --color-success: #315b34;
   --color-success-bg: #edf6ed;
   --color-header: #34211a;

@@ -59,6 +59,35 @@
     color: var(--color-danger);
 }
 
+.recipe-view__photo-report {
+    right: var(--space-3);
+    bottom: var(--space-3);
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+}
+
+.recipe-view__report-action {
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+.btn.recipe-view__report-action:hover,
+.btn.recipe-view__report-action:focus-visible {
+    background: var(--color-danger-surface);
+    border-color: var(--color-danger-border);
+    color: var(--color-danger);
+}
+
+.btn.recipe-view__report-action:focus-visible {
+    outline: 2px solid var(--color-danger);
+    outline-offset: 2px;
+}
+
 .recipe-view__eyebrow {
     color: var(--color-text-muted);
     font-size: 0.75rem;

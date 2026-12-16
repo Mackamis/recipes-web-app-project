@@ -26,6 +26,16 @@ export class RecipeService {
   private http = inject(HttpClient);
   private readonly initialRecipes: Recipe[] = [
     {
+      id: 'chicken-strips',
+      name: 'Chicken strips',
+      description: 'Golden, crunchy chicken with a tender middle. An easy homemade favorite for any day.',
+      time: 45,
+      category: 'Mains',
+      imageUrl: 'https://unsplash.com/photos/NbXjZomyNEM/download?w=800',
+      releaseDate: '2026-12-16',
+      grade: 4.7,
+    },
+    {
       id: 'roasted-tomato-orzo',
       name: 'Roasted tomato orzo',
       description: 'A cozy one-pan dinner with herbs and a little parmesan.',
@@ -166,7 +176,7 @@ export class RecipeService {
   };
 
   private readonly recipes = signal<Recipe[]>(
-    this.loadFromStorage(RECIPES_KEY, this.initialRecipes),
+    this.loadRecipes(),
   );
 
   private readonly recipeDetails: RecipeDetails[] = this.loadFromStorage(RECIPE_DETAILS_KEY, [
@@ -214,7 +224,33 @@ export class RecipeService {
       return this.toDetails(added);
     }
     const found = this.recipeDetails.find(recipe => recipe.id === id);
-    return found ?? { ...this.mockRecipeDetails, id };
+    if (found) {
+      return found;
+    }
+
+    const card = this.allCards().find(recipe => recipe.id === id);
+    if (card) {
+      return this.toCardDetails(card);
+    }
+
+    return {
+      ...this.mockRecipeDetails,
+      id,
+      name: id.replaceAll('-', ' '),
+      description: 'Recipe details are not available.',
+      author: '',
+      mealType: '',
+      dishType: '',
+      dietType: '',
+      allergens: [],
+      servings: 1,
+      time: 0,
+      imageUrl: '',
+      ingredients: [],
+      steps: [],
+      origin: '',
+      story: '',
+    };
   }
 
   addRecipe(recipe: NewRecipe): SavedRecipe | null {
@@ -365,8 +401,43 @@ export class RecipeService {
     };
   }
 
+  private toCardDetails(recipe: Recipe): RecipeDetails {
+    return {
+      id: recipe.id,
+      name: recipe.name,
+      description: recipe.description,
+      author: 'Recipes community',
+      mealType: recipe.category,
+      dishType: '',
+      dietType: '',
+      allergens: [],
+      servings: 1,
+      time: recipe.time,
+      imageUrl: recipe.imageUrl,
+      ingredients: [],
+      steps: [],
+      origin: '',
+      story: '',
+      grade: recipe.grade,
+    };
+  }
+
   private shortText(text: string, max = 120): string {
     return text.length > max ? text.slice(0, max).trimEnd() + '…' : text;
+  }
+
+  private loadRecipes(): Recipe[] {
+    const stored = this.loadFromStorage(RECIPES_KEY, this.initialRecipes);
+    const storedIds = new Set(stored.map(recipe => recipe.id));
+    const recipes = [
+      ...stored,
+      ...this.initialRecipes.filter(recipe => !storedIds.has(recipe.id)),
+    ];
+
+    if (recipes.length !== stored.length) {
+      this.saveToStorage(RECIPES_KEY, recipes);
+    }
+    return recipes;
   }
 
   private loadFromStorage<T>(key: string, initial: T[]): T[] {

@@ -147,15 +147,17 @@ export class RecipeView {
         const target = this.reportTarget();
         if (!target) return;
 
-        try {
-            this.reportService.create(target, reason);
-            this.reportTarget.set(null);
-            this.reportSuccess.set('Your report has been submitted. Track its status in My reports.');
-        } catch (error) {
-            this.reportError.set(
-                error instanceof Error ? error.message : 'Your report could not be submitted.',
-            );
-        }
+        this.reportService.create(target, reason).subscribe({
+            next: () => {
+                this.reportTarget.set(null);
+                this.reportSuccess.set('Your report has been submitted. Track its status in My reports.');
+            },
+            error: error => {
+                this.reportError.set(
+                    this.userService.getErrorMessage(error, 'Your report could not be submitted.'),
+                );
+            },
+        });
     }
 
     private formatIngredient(ingredient: RecipeIngredient, factor: number): string {

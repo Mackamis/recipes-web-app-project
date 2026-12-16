@@ -8,13 +8,16 @@
         <a routerLink="/profile" class="btn btn-quiet">Back to profile</a>
     </header>
 
-    @if (errorMessage) {
-        <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+    @if (errorMessage()) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
     }
-    @if (successMessage) {
-        <div class="alert alert-success" role="status">{{ successMessage }}</div>
+    @if (successMessage()) {
+        <div class="alert alert-success" role="status">{{ successMessage() }}</div>
     }
 
+    @if (loading()) {
+        <div class="my-reports__loading" role="status">Loading your reports…</div>
+    } @else if (!loadFailed()) {
     <section class="my-reports__list" aria-label="Your content reports">
         @for (report of reports(); track report.id) {
             <article class="my-report">
@@ -32,8 +35,13 @@
                 <div class="my-report__footer">
                     <time [attr.datetime]="report.submittedAt">Submitted {{ report.submittedAt | date:'medium' }}</time>
                     @if (report.status === 'NEW') {
-                        <button type="button" class="btn btn-sm btn-quiet" (click)="withdraw(report)">
-                            Withdraw report
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-quiet"
+                            [disabled]="withdrawingId() === report.id"
+                            (click)="withdraw(report)"
+                        >
+                            {{ withdrawingId() === report.id ? 'Withdrawing…' : 'Withdraw report' }}
                         </button>
                     }
                 </div>
@@ -47,4 +55,5 @@
             </div>
         }
     </section>
+    }
 </main>

@@ -148,3 +148,58 @@ export interface SavedRecipe extends NewRecipe {
 export function labelOf(options: readonly SelectOption[], value: string): string {
     return options.find(option => option.value === value)?.label ?? value;
 }
+
+// modeli za komunikaciju sa bekendom (/api/recipes)
+
+// Telo zahteva za POST /api/recipes.
+export interface CreateRecipeRequest {
+    readonly name: string;
+    readonly servings: number | null;
+    readonly time: number | null;
+    readonly mealType: string;
+    readonly dishType: string;
+    readonly dietType: string;
+    readonly ingredients: readonly NewRecipeIngredient[];
+    readonly steps: readonly RecipeStep[];
+    readonly origin: string;
+    readonly story: string;
+    readonly coverImage: string | null;
+    readonly status: RecipeStatus;
+}
+
+// jedan sastojak u odgovoru bekenda (RecipeResponse.IngredientResponse)
+export interface ApiRecipeIngredient {
+    readonly id: number;
+    readonly ingredient: string;
+    readonly amount: number | null;
+    readonly unit: string | null;
+}
+
+// jedan korak u odgovoru bekenda (RecipeResponse.StepResponse)
+export interface ApiRecipeStep {
+    readonly id: number;
+    readonly stepOrder: number;
+    readonly title: string | null;
+    readonly description: string;
+}
+
+// ceo recept kako ga vraca bekend (RecipeResponse.java)
+export interface ApiRecipe {
+    readonly id: number;
+    readonly name: string;
+    readonly servings: number;
+    readonly time: number;
+    readonly mealType: string;
+    readonly dishType: string;
+    readonly dietType: string;
+    readonly origin: string | null;
+    readonly story: string | null;
+    readonly coverImage: string | null;
+    readonly status: RecipeStatus;
+    readonly authorUsername: string;
+    readonly authorFullName: string;
+    readonly authorRegion: string | null;
+    readonly createdAt: string;
+    readonly ingredients: readonly ApiRecipeIngredient[];
+    readonly steps: readonly ApiRecipeStep[];
+}

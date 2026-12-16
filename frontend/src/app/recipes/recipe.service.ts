@@ -1,7 +1,11 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
 import { Recipe } from './recipe.model';
 import {
   ALLERGENS,
+  ApiRecipe,
+  CreateRecipeRequest,
   DIET_TYPES,
   DISH_TYPES,
   INGREDIENT_OPTIONS,
@@ -15,9 +19,11 @@ import {
 const RECIPES_KEY = 'recipes';
 const RECIPE_DETAILS_KEY = 'recipeDetails';
 const ADDED_RECIPES_KEY = 'addedRecipes';
+const API_URL = 'http://localhost:8080';  // adresa Spring Boot bekenda
 
 @Injectable({ providedIn: 'root' })
 export class RecipeService {
+  private http = inject(HttpClient);
   private readonly initialRecipes: Recipe[] = [
     {
       id: 'roasted-tomato-orzo',
@@ -269,6 +275,53 @@ export class RecipeService {
     }
     this.addedRecipes.set(next);
     return null;
+  }
+
+  // POST /api/recipes - salje novi recept bekendu.
+  createRecipe(request: CreateRecipeRequest): Observable<ApiRecipe> {
+    return this.http.post<ApiRecipe>(`${API_URL}/api/recipes`, request);
+  }
+
+  // GET /api/recipes/{id}
+  fetchRecipe(id: string): Observable<RecipeDetails> {
+    return this.http
+      .get<ApiRecipe>(`${API_URL}/api/recipes/${id}`)
+      .pipe(map(recipe => this.apiToDetails(recipe)));
+  }
+
+  isBackendId(id: string): boolean {
+    return /^\d+$/.test(id);
+  }
+
+  private apiToDetails(recipe: ApiRecipe): RecipeDetails {
+    const story = recipe.story ?? '';
+    return {
+      id: String(recipe.id),
+      name: recipe.name,
+      description: this.shortText(story),
+      author: recipe.authorFullName || recipe.authorUsername,
+      mealType: labelOf(MEAL_TYPES, recipe.mealType),
+      dishType: labelOf(DISH_TYPES, recipe.dishType),
+      dietType: labelOf(DIET_TYPES, recipe.dietType),
+      allergens: [],
+      servings: recipe.servings,
+      time: recipe.time,
+      imageUrl: recipe.coverImage ?? '',
+      ingredients: recipe.ingredients.map(item => ({
+        amount: item.amount,
+        unit: item.amount === null || item.unit === 'piece' ? '' : (item.unit ?? ''),
+        name:
+          item.amount === null ? `${labelOf(INGREDIENT_OPTIONS, item.ingredient)}, to taste` : labelOf(INGREDIENT_OPTIONS, item.ingredient),
+      })),
+      // bekend vraca korake vec sortirane po stepOrder
+      steps: recipe.steps.map(step => ({
+        title: step.title ?? '',
+        description: step.description,
+      })),
+      origin: recipe.origin ?? '',
+      story,
+      grade: null, // ocene jos ne postoje
+    };
   }
 
   private toCard(recipe: SavedRecipe): Recipe {

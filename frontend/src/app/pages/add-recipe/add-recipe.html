@@ -427,8 +427,13 @@
                 <div class="alert alert-success" role="status">{{ successMessage }}</div>
             }
 
-            @if (errorMessage) {
+                        @if (errorMessage) {
                 <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+            }
+
+            <!-- NOVO: greska koju je vratio bekend (Bootstrap: alert alert-danger) -->
+            @if (serverError()) {
+                <div class="alert alert-danger" role="alert">{{ serverError() }}</div>
             }
 
             @if (submitted && (form.invalid || !coverImage)) {
@@ -436,17 +441,14 @@
             }
 
             <div class="d-grid gap-2">
-                <button type="button" class="btn btn-brand add-recipe__publish" (click)="publish()">
-                    {{ isEdit && wasPublished ? 'Save changes' : 'Publish recipe' }}
+                <button type="button" class="btn btn-brand add-recipe__publish" (click)="publish()" [disabled]="saving()">
+                    @if (saving()) {
+                        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                        Publishing...
+                    } @else {
+                        {{ isEdit && wasPublished ? 'Save changes' : 'Publish recipe' }}
+                    }
                 </button>
-                @if (!wasPublished) {
-                    <button type="button" class="btn btn-quiet add-recipe__btn-light" (click)="saveDraft()">Save draft</button>
-                }
-                @if (isEdit) {
-                    <button type="button" class="btn btn-outline-danger add-recipe__delete" (click)="requestDelete()">
-                        Delete recipe
-                    </button>
-                }
             </div>
         </form>
     </div>

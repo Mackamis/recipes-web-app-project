@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal} from '@angular/core';
 import { Location } from '@angular/common';
 import {
     FormArray,
@@ -23,6 +23,7 @@ import {
     SavedRecipe,
     SelectOption,
     UNITS,
+    CreateRecipeRequest
 } from '../../recipes/recipe-details.model';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -31,9 +32,7 @@ const MAX_STEPS = 30;
 const MAX_INGREDIENTS = 40;
 const MAX_IMAGE_DIMENSION = 1000;
 const JPEG_QUALITY = 0.75;
-
-const STORAGE_FULL_MESSAGE =
-    'Your recipe could not be saved because browser storage is full. Try fewer or smaller photos.';
+const STORAGE_FULL_MESSAGE ='Your recipe could not be saved because browser storage is full. Try fewer or smaller photos.';
 
 type MultiSelectName = 'allergens';
 
@@ -132,6 +131,8 @@ export class AddRecipe {
     readonly maxIngredients = MAX_INGREDIENTS;
 
     submitted = false;
+    readonly saving = signal(false);      // true dok cekamo odgovor bekenda
+    readonly serverError = signal('');
     successMessage = '';
     errorMessage = '';
     coverImage: string | null = null;
@@ -372,28 +373,36 @@ export class AddRecipe {
     }
 
     publish(): void {
-        this.submitted = true;
-        this.successMessage = '';
-        this.errorMessage = '';
+    this.submitted = true;
+    this.successMessage = '';
+    this.errorMessage = '';
+    this.serverError.set('');
 
-        if (this.form.invalid || !this.coverImage) {
-            this.form.markAllAsTouched();
-            return;
-        }
-
-        if (this.isEdit) {
-            this.pendingStatus = 'PUBLISHED';
-            this.confirmAction = 'save';
-            return;
-        }
-
-        const saved = this.recipeService.addRecipe(this.buildRecipe('PUBLISHED'));
-        if (!saved) {
-            this.errorMessage = STORAGE_FULL_MESSAGE;
-            return;
-        }
-        this.router.navigate(['/recipes', saved.id]);
+    if (this.form.invalid || !this.coverImage || this.saving()) {
+        this.form.markAllAsTouched();
+        return;
     }
+
+    if (this.isEdit) {
+        this.pendingStatus = 'PUBLISHED';
+        this.confirmAction = 'save';
+        return;
+    }
+
+    this.saving.set(true);
+    this.recipeService.createRecipe(this.buildCreateRequest('PUBLISHED')).subscribe({
+        next: created => {
+            this.saving.set(false);
+            this.router.navigate(['/recipes', created.id]);
+        },
+        error: err => {
+            this.saving.set(false);
+            this.serverError.set(
+                this.userService.getErrorMessage(err, 'Recipe could not be published. Please try again.'),
+            );
+        },
+    });
+}
 
     saveDraft(): void {
         this.successMessage = '';
@@ -486,6 +495,24 @@ export class AddRecipe {
             coverImage: this.coverImage,
             additionalImages: this.additionalImages,
             status,
+        };
+    }
+
+    private buildCreateRequest(status: RecipeStatus): CreateRecipeRequest {
+        const recipe = this.buildRecipe(status);
+        return {
+            name: recipe.name,
+            servings: recipe.servings,
+            time: recipe.time,
+            mealType: recipe.mealType,
+            dishType: recipe.dishType,
+            dietType: recipe.dietType,
+            ingredients: recipe.ingredients,
+            steps: recipe.steps,
+            origin: recipe.origin,
+            story: recipe.story,
+            coverImage: recipe.coverImage,
+            status: recipe.status,
         };
     }
 }

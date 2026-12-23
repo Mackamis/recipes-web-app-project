@@ -148,18 +148,17 @@ export class AdminCatalog {
       return;
     }
 
-    const error = this.editingId
-      ? this.catalogService.updateItem(this.activeKey, this.editingId, name, description)
-      : this.catalogService.addItem(this.activeKey, name, description);
-
-    if (error) {
-      this.formError = error;
-      return;
-    }
-
-    this.successMessage = this.editingId ? 'Item updated successfully.' : 'Item added successfully.';
-    this.closeEditor();
-    this.currentPage = 1;
+    const message = this.editingId ? 'Item updated successfully.' : 'Item added successfully.';
+    this.catalogService.save(this.activeKey, this.editingId, name, description).subscribe({
+      next: () => {
+        this.closeEditor();
+        this.successMessage = message;
+        this.currentPage = 1;
+      },
+      error: error => this.formError = error.status === 409
+        ? 'An item with this name already exists in this section.'
+        : 'The item was not saved. Please try again.',
+    });
   }
 
   askToDelete(item: CatalogItem): void {
@@ -173,10 +172,17 @@ export class AdminCatalog {
   }
 
   deleteEntry(item: CatalogItem): void {
-    this.catalogService.deleteItem(this.activeKey, item.id);
     this.pendingDeleteId = null;
-    this.currentPage = Math.min(this.currentPage, this.totalPages);
-    this.successMessage = 'Item deleted successfully.';
+    this.catalogService.deleteItem(item.id).subscribe({
+      next: () => {
+        this.currentPage = Math.min(this.currentPage, this.totalPages);
+        this.successMessage = 'Item deleted successfully.';
+      },
+      error: () => this.successMessage = 'The item was not deleted. Please try again.',
+    });
   }
 
+  constructor() {
+    this.catalogService.load();
+  }
 }

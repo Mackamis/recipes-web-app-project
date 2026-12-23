@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 
 export type CatalogKey =
   | 'mealTypes'
@@ -53,132 +55,36 @@ export const CATALOG_SECTIONS: readonly CatalogSection[] = [
   },
 ] as const;
 
-interface CatalogState {
-  mealTypes: CatalogItem[];
-  dishTypes: CatalogItem[];
-  dietaryTypes: CatalogItem[];
-  foodCategories: CatalogItem[];
-  allergens: CatalogItem[];
-}
+interface CatalogEntry extends CatalogItem { section: CatalogKey; }
 
-const STORAGE_KEY = 'recipeAdminCatalog';
-
-const DEFAULT_CATALOG: CatalogState = {
-  mealTypes: [
-    'Breakfast', 'Lunch', 'Dinner', 'Main dishes', 'Appetizers', 'Salads', 'Desserts', 'Drinks',
-  ].map(name => ({ id: `meal-${slug(name)}`, name, description: '' })),
-  dishTypes: [
-    'Soup', 'Stew', 'Pasta', 'Pizza', 'Sandwich', 'Burger', 'Risotto', 'Meat dish',
-    'Fish dish', 'Vegetable dish', 'Bakery product', 'Cake', 'Pie', 'Pancakes',
-  ].map(name => ({ id: `dish-${slug(name)}`, name, description: '' })),
-  dietaryTypes: [
-    'Vegetarian', 'Vegan', 'Fasting', 'Non-fasting', 'Chrono', 'Pescatarian',
-  ].map(name => ({ id: `diet-${slug(name)}`, name, description: '' })),
-  foodCategories: [
-    'Vegetables', 'Fruits', 'Meat', 'Fish', 'Dairy products', 'Grains', 'Spices', 'Nuts',
-  ].map(name => ({ id: `food-${slug(name)}`, name, description: '' })),
-  allergens: [
-    { id: 'allergen-milk', name: 'Milk', description: 'Associated with milk and dairy ingredients.' },
-    { id: 'allergen-gluten', name: 'Gluten', description: 'For example, gluten from wheat.' },
-    { id: 'allergen-peanuts', name: 'Peanuts', description: 'Associated with peanuts and peanut ingredients.' },
-  ],
-};
-
-function slug(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
+const API = 'http://localhost:8080/api/catalog';
 
 @Injectable({ providedIn: 'root' })
 export class AdminCatalogService {
-  readonly catalog = signal<CatalogState>(this.loadCatalog());
+  private readonly http = inject(HttpClient);
+  private readonly entries = signal<CatalogEntry[]>([]);
+  readonly loadError = signal('');
 
   getItems(section: CatalogKey): readonly CatalogItem[] {
-    return this.catalog()[section];
+    return this.entries().filter(item => item.section === section);
   }
 
-  addItem(section: CatalogKey, name: string, description: string): string | null {
-    const duplicate = this.hasDuplicate(section, name);
-    if (duplicate) return 'An item with this name already exists in this section.';
-
-    const item: CatalogItem = {
-      id: this.createId(),
-      name: name.trim(),
-      description: description.trim(),
-    };
-
-    this.catalog.update(current => ({
-      ...current,
-      [section]: [...current[section], item],
-    }));
-    this.persist();
-    return null;
+  load(): void {
+    this.http.get<CatalogEntry[]>(API).subscribe({
+      next: list => { this.entries.set(list); this.loadError.set(''); },
+      error: () => this.loadError.set('The catalog could not be loaded.'),
+    });
   }
 
-  updateItem(section: CatalogKey, id: string, name: string, description: string): string | null {
-    const duplicate = this.hasDuplicate(section, name, id);
-    if (duplicate) return 'An item with this name already exists in this section.';
-
-    this.catalog.update(current => ({
-      ...current,
-      [section]: current[section].map(item =>
-        item.id === id ? { ...item, name: name.trim(), description: description.trim() } : item,
-      ),
-    }));
-    this.persist();
-    return null;
+  save(section: CatalogKey, id: string | null, name: string, description: string): Observable<unknown> {
+    const body = { section, name, description };
+    const request = id
+      ? this.http.put<CatalogEntry>(`${API}/${id}`, body)
+      : this.http.post<CatalogEntry>(API, body);
+    return request.pipe(tap(() => this.load()));
   }
 
-  deleteItem(section: CatalogKey, id: string): void {
-    this.catalog.update(current => ({
-      ...current,
-      [section]: current[section].filter(item => item.id !== id),
-    }));
-    this.persist();
-  }
-
-  private hasDuplicate(section: CatalogKey, name: string, exceptId?: string): boolean {
-    const normalisedName = name.trim().toLocaleLowerCase();
-    return this.catalog()[section].some(item =>
-      item.id !== exceptId && item.name.trim().toLocaleLowerCase() === normalisedName,
-    );
-  }
-
-  private loadCatalog(): CatalogState {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return DEFAULT_CATALOG;
-
-      const saved = JSON.parse(raw) as Partial<CatalogState>;
-      return {
-        mealTypes: this.validItems(saved.mealTypes, DEFAULT_CATALOG.mealTypes),
-        dishTypes: this.validItems(saved.dishTypes, DEFAULT_CATALOG.dishTypes),
-        dietaryTypes: this.validItems(saved.dietaryTypes, DEFAULT_CATALOG.dietaryTypes),
-        foodCategories: this.validItems(saved.foodCategories, DEFAULT_CATALOG.foodCategories),
-        allergens: this.validItems(saved.allergens, DEFAULT_CATALOG.allergens),
-      };
-    } catch {
-      return DEFAULT_CATALOG;
-    }
-  }
-
-  private validItems(value: unknown, fallback: CatalogItem[]): CatalogItem[] {
-    if (!Array.isArray(value)) return [...fallback];
-    return value.filter((item): item is CatalogItem =>
-      !!item && typeof item.id === 'string' && typeof item.name === 'string'
-      && typeof item.description === 'string',
-    );
-  }
-
-  private persist(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.catalog()));
-    } catch {
-      console.warn('Could not save the admin catalog to localStorage.');
-    }
-  }
-
-  private createId(): string {
-    return globalThis.crypto?.randomUUID?.()
-      ?? `catalog-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  deleteItem(id: string): Observable<unknown> {
+    return this.http.delete(`${API}/${id}`).pipe(tap(() => this.load()));
   }
 }

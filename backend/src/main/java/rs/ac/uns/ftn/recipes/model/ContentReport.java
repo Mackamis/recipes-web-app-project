@@ -13,17 +13,25 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.Instant;
-
 @Entity
-@Table(name = "content_reports", indexes = {
-        @Index(name = "idx_content_report_reporter_created", columnList = "reporter_id, submitted_at"),
-        @Index(name = "idx_content_report_status_created", columnList = "status, submitted_at")
-})
+@Table(
+    name = "content_reports",
+    indexes = {
+        @Index(
+            name = "idx_content_report_reporter_created",
+            columnList = "reporter_id, submitted_at"
+        ),
+        @Index(
+            name = "idx_content_report_status_created",
+            columnList = "status, submitted_at"
+        ),
+    }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -56,6 +64,15 @@ public class ContentReport {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ContentReportStatus status;
+
+    @Column(name = "rejection_reason", length = 500)
+    private String rejectionReason;
+
+    @Column(name = "content_removed", nullable = false)
+    private boolean contentRemoved;
+
+    @Column(name = "reported_photo_hash", length = 64)
+    private String reportedPhotoHash;
 
     @PrePersist
     protected void onCreate() {

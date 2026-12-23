@@ -1,11 +1,10 @@
 package rs.ac.uns.ftn.recipes.dto;
 
+import java.time.Instant;
 import lombok.Getter;
 import rs.ac.uns.ftn.recipes.model.ContentReport;
 import rs.ac.uns.ftn.recipes.model.ContentReportStatus;
 import rs.ac.uns.ftn.recipes.model.ReportableContentType;
-
-import java.time.Instant;
 
 @Getter
 public class ContentReportResponse {
@@ -18,6 +17,8 @@ public class ContentReportResponse {
     private final String submittedBy;
     private final Instant submittedAt;
     private final ContentReportStatus status;
+    private final String rejectionReason;
+    private final boolean contentRemoved;
 
     public ContentReportResponse(ContentReport report) {
         this.id = report.getId();
@@ -28,5 +29,7 @@ public class ContentReportResponse {
         this.submittedBy = report.getReporter().getUsername();
         this.submittedAt = report.getSubmittedAt();
         this.status = report.getStatus();
+        this.rejectionReason = report.getRejectionReason();
+        this.contentRemoved = report.isContentRemoved();
     }
 }

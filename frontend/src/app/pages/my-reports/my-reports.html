@@ -32,6 +32,13 @@
                 </div>
 
                 <p class="my-report__reason">{{ report.reason }}</p>
+                @if (report.rejectionReason) {
+                    <p class="my-report__reason text-break">
+                        <strong>Reason for rejection:</strong> {{ report.rejectionReason }}
+                    </p>
+                } @else if (report.contentRemoved) {
+                    <p class="my-report__reason">The reported content was removed.</p>
+                }
                 <div class="my-report__footer">
                     <time [attr.datetime]="report.submittedAt">Submitted {{ report.submittedAt | date:'medium' }}</time>
                     @if (report.status === 'NEW') {

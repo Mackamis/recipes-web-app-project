@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import rs.ac.uns.ftn.recipes.dto.ContentReportDecisionRequest;
+import rs.ac.uns.ftn.recipes.dto.ContentReportDetails;
 import rs.ac.uns.ftn.recipes.dto.ContentReportRequest;
 import rs.ac.uns.ftn.recipes.dto.ContentReportResponse;
 import rs.ac.uns.ftn.recipes.model.User;
@@ -60,11 +61,17 @@ public class ContentReportController {
         return contentReportService.findAllForModeration();
     }
 
+    @GetMapping("/admin/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ContentReportDetails getReportForModeration(@PathVariable Long id) {
+        return contentReportService.getForModeration(id);
+    }
+
     @PatchMapping(value = "/{id}/decision", consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ContentReportResponse decideReport(
             @PathVariable Long id,
             @Valid @RequestBody ContentReportDecisionRequest request) {
-        return contentReportService.decide(id, request.getStatus());
+        return contentReportService.decide(id, request);
     }
 }

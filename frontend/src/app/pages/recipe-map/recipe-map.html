@@ -1,0 +1,22 @@
+<div class="container py-4">
+  <h1>Recipe map</h1>
+  <div class="d-flex flex-wrap gap-2 mb-2">
+    <select class="form-select w-auto" aria-label="Show by" [(ngModel)]="mode" (ngModelChange)="render()">
+      <option value="origin">Recipe origin</option><option value="authorRegion">Author region</option>
+    </select>
+    <select class="form-select w-auto" aria-label="All dish types" [(ngModel)]="filter.dish" (ngModelChange)="render()"><option value="">All dish types</option>@for (o of dishTypes; track o.value) { <option [value]="o.value">{{ o.label }}</option> }</select>
+    <select class="form-select w-auto" aria-label="All meal types" [(ngModel)]="filter.meal" (ngModelChange)="render()"><option value="">All meal types</option>@for (o of mealTypes; track o.value) { <option [value]="o.value">{{ o.label }}</option> }</select>
+    <select class="form-select w-auto" aria-label="All countries" [(ngModel)]="filter.country" (ngModelChange)="render()"><option value="">All countries</option>@for (o of countries(); track o) { <option [value]="o">{{ o }}</option> }</select>
+    <select class="form-select w-auto" aria-label="All regions" [(ngModel)]="filter.region" (ngModelChange)="render()"><option value="">All regions</option>@for (o of regions(); track o) { <option [value]="o">{{ o }}</option> }</select>
+    <input class="form-control w-auto" type="number" min="0" placeholder="Min time" [(ngModel)]="filter.min" (ngModelChange)="render()" />
+    <input class="form-control w-auto" type="number" min="0" placeholder="Max time" [(ngModel)]="filter.max" (ngModelChange)="render()" />
+    <select class="form-select w-auto" aria-label="Time unit" [(ngModel)]="filter.unit" (ngModelChange)="render()">
+      <option [ngValue]="1">minutes</option><option [ngValue]="60">hours</option>
+    </select>
+    <input class="form-control w-auto" list="places" placeholder="Go to country or region" [(ngModel)]="search" (keyup.enter)="goTo()" />
+    <datalist id="places">@for (p of countries(); track p) { <option [value]="p"></option> } @for (p of regions(); track p) { <option [value]="p"></option> }</datalist>
+    <button class="btn btn-success" (click)="goTo()">Go</button>
+  </div>
+  <p role="status">{{ status() }}</p>
+  <div #map class="map"></div>
+</div>

@@ -40,11 +40,13 @@ export class RecipeView {
     readonly reportError = signal('');
     readonly reportSuccess = signal('');
 
-    // dugmad "Edit" i "Delete" vidi samo ulogovani korisnik koji je autor recepta
-    readonly canManage = this.recipeService.isOwnedBy(
-        this.recipeId,
-        this.userService.currentUser()?.username,
-    );
+    // dugmad "Edit" i "Delete" vidi samo autor recepta
+    readonly canManage = computed(() => {
+        const username = this.currentUser()?.username;
+        // probni recepti nemaju authorUsername, pa za njih uvek dobijamo false
+        return !!username && this.recipeData()?.authorUsername === username;
+    });
+    readonly deleting = signal(false);      // true dok cekamo da bekend obrise recept
     readonly showDeleteDialog = signal(false);
     readonly deleteError = signal('');
     readonly servings = signal(1);
@@ -97,12 +99,18 @@ export class RecipeView {
 
     confirmDelete(): void {
         this.showDeleteDialog.set(false);
-        const error = this.recipeService.deleteRecipe(this.recipeId, this.userService.currentUser()?.username);
-        if (error) {
-            this.deleteError.set(error);
-            return;
-        }
-        this.router.navigateByUrl('/profile');
+        this.deleteError.set('');
+        this.deleting.set(true);
+
+        this.recipeService.deleteRecipe(this.recipeId).subscribe({
+            next: () => this.router.navigateByUrl('/profile', { replaceUrl: true }),
+            error: err => {
+                this.deleting.set(false);
+                this.deleteError.set(
+                    this.userService.getErrorMessage(err, 'The recipe could not be deleted. Please try again.'),
+                );
+            },
+        });
     }
 
     increaseServings(): void {

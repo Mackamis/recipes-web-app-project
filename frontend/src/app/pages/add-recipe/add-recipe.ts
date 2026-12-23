@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal} from '@angular/core';
+import { ChangeDetectorRef, Component, computed, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import {
     FormArray,
@@ -14,16 +14,16 @@ import { RecipeService } from '../../recipes/recipe.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import {
     ALLERGENS,
+    ApiRecipe,
+    CreateRecipeRequest,
     DIET_TYPES,
     DISH_TYPES,
     INGREDIENT_OPTIONS,
     MEAL_TYPES,
     NewRecipe,
     RecipeStatus,
-    SavedRecipe,
     SelectOption,
     UNITS,
-    CreateRecipeRequest
 } from '../../recipes/recipe-details.model';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -32,7 +32,6 @@ const MAX_STEPS = 30;
 const MAX_INGREDIENTS = 40;
 const MAX_IMAGE_DIMENSION = 1000;
 const JPEG_QUALITY = 0.75;
-const STORAGE_FULL_MESSAGE ='Your recipe could not be saved because browser storage is full. Try fewer or smaller photos.';
 
 type MultiSelectName = 'allergens';
 
@@ -104,17 +103,16 @@ export class AddRecipe {
     private recipeService = inject(RecipeService);
     private router = inject(Router);
     private location = inject(Location);
-        private route = inject(ActivatedRoute);
+    private route = inject(ActivatedRoute);
+    private cdr = inject(ChangeDetectorRef);
 
-    //rezim izmene
     readonly editId = this.route.snapshot.paramMap.get('id');
-    private readonly editedRecipe: SavedRecipe | undefined = this.editId
-        ? this.recipeService.getOwnRecipe(this.editId, this.userService.currentUser()?.username)
-        : undefined;
-    readonly wasPublished = this.editedRecipe?.status === 'PUBLISHED';
-    confirmAction: 'save' | 'delete' | null = null;
-    private pendingStatus: RecipeStatus = 'PUBLISHED';
-    //
+    readonly isEdit = this.editId !== null;
+    readonly loading = signal(this.isEdit);     // true dok recept za izmenu stize sa bekenda
+    readonly loadError = signal('');
+    wasPublished = false;                       // odredjuje tekst na dugmetu (Save changes / Publish recipe)
+    confirmAction: 'save' | 'delete' | null = null;     // koji dijalog za potvrdu je otvoren
+
     readonly mealTypes = MEAL_TYPES;
     readonly dishTypes = DISH_TYPES;
     readonly dietTypes = DIET_TYPES;
@@ -130,11 +128,9 @@ export class AddRecipe {
     readonly maxSteps = MAX_STEPS;
     readonly maxIngredients = MAX_INGREDIENTS;
 
-    submitted = false;
+    submitted = false;                    // da li je korisnik pokusao da objavi recept
     readonly saving = signal(false);      // true dok cekamo odgovor bekenda
     readonly serverError = signal('');
-    successMessage = '';
-    errorMessage = '';
     coverImage: string | null = null;
     coverError = '';
     additionalImages: string[] = [];
@@ -165,16 +161,27 @@ export class AddRecipe {
     });
 
     constructor() {
-        if (this.editedRecipe) {
-            this.fillForm(this.editedRecipe);
+        if (this.editId) {
+            this.loadRecipe(this.editId);
         }
     }
 
-    get isEdit(): boolean {
-        return this.editedRecipe !== undefined;
+    private loadRecipe(id: string): void {
+        this.recipeService.fetchApiRecipe(id).subscribe({
+            next: recipe => {
+                this.fillForm(recipe);
+                this.wasPublished = recipe.status === 'PUBLISHED';
+                this.loading.set(false);
+            },
+            error: err => {
+                this.loadError.set(this.userService.getErrorMessage(err, 'Recipe could not be loaded.'));
+                this.loading.set(false);
+            },
+        });
     }
 
-    private fillForm(recipe: SavedRecipe): void {
+    // bekend za prazna polja vraca null, a forma ocekuje prazan string, zato ?? ''
+    private fillForm(recipe: ApiRecipe): void {
         this.form.patchValue({
             name: recipe.name,
             servings: recipe.servings,
@@ -182,10 +189,8 @@ export class AddRecipe {
             mealType: recipe.mealType,
             dishType: recipe.dishType,
             dietType: recipe.dietType,
-            allergens: [...recipe.allergens],
-            origin: recipe.origin,
-            story: recipe.story,
-            videoPath: recipe.videoPath,
+            origin: recipe.origin ?? '',
+            story: recipe.story ?? '',
         });
 
         this.ingredients.clear();
@@ -201,7 +206,7 @@ export class AddRecipe {
         this.steps.clear();
         for (const step of recipe.steps) {
             const group = this.createStep();
-            group.setValue({ title: step.title, description: step.description });
+            group.setValue({ title: step.title ?? '', description: step.description });
             this.steps.push(group);
         }
         if (this.steps.length === 0) {
@@ -209,7 +214,6 @@ export class AddRecipe {
         }
 
         this.coverImage = recipe.coverImage;
-        this.additionalImages = [...recipe.additionalImages];
     }
 
     get ingredients(): FormArray<IngredientForm> {
@@ -338,6 +342,7 @@ export class AddRecipe {
             return;
         }
         this.coverImage = await compressImage(file);
+        this.cdr.markForCheck();
     }
 
     removeCover(input: HTMLInputElement): void {
@@ -355,7 +360,7 @@ export class AddRecipe {
             this.additionalError = `You can add up to ${MAX_ADDITIONAL_IMAGES} photos.`;
             return;
         }
-        
+
         for (const file of files) {
             const error = this.validateImage(file);
             if (error) {
@@ -366,6 +371,7 @@ export class AddRecipe {
 
         const images = await Promise.all(files.map(compressImage));
         this.additionalImages = [...this.additionalImages, ...images];
+        this.cdr.markForCheck();
     }
 
     removeAdditional(index: number): void {
@@ -373,78 +379,42 @@ export class AddRecipe {
     }
 
     publish(): void {
-    this.submitted = true;
-    this.successMessage = '';
-    this.errorMessage = '';
-    this.serverError.set('');
+        this.submitted = true;
+        this.serverError.set('');
 
-    if (this.form.invalid || !this.coverImage || this.saving()) {
-        this.form.markAllAsTouched();
-        return;
-    }
-
-    if (this.isEdit) {
-        this.pendingStatus = 'PUBLISHED';
-        this.confirmAction = 'save';
-        return;
-    }
-
-    this.saving.set(true);
-    this.recipeService.createRecipe(this.buildCreateRequest('PUBLISHED')).subscribe({
-        next: created => {
-            this.saving.set(false);
-            this.router.navigate(['/recipes', created.id]);
-        },
-        error: err => {
-            this.saving.set(false);
-            this.serverError.set(
-                this.userService.getErrorMessage(err, 'Recipe could not be published. Please try again.'),
-            );
-        },
-    });
-}
-
-    saveDraft(): void {
-        this.successMessage = '';
-        this.errorMessage = '';
-        const name = this.form.controls.name;
-        if (name.invalid) {
-            name.markAsTouched();
+        if (this.form.invalid || !this.coverImage || this.saving()) {
+            this.form.markAllAsTouched();
             return;
         }
 
         if (this.isEdit) {
-            this.pendingStatus = 'DRAFT';
             this.confirmAction = 'save';
             return;
         }
-
-        if (!this.recipeService.addRecipe(this.buildRecipe('DRAFT'))) {
-            this.errorMessage = STORAGE_FULL_MESSAGE;
-            return;
-        }
-        this.successMessage = 'Draft saved. You can finish it later.';
+        this.save();
     }
 
     confirmSave(): void {
         this.confirmAction = null;
-        if (!this.editId) return;
+        this.save();
+    }
 
-        const error = this.recipeService.updateRecipe(
-            this.editId,
-            this.buildRecipe(this.pendingStatus),
-            this.userService.currentUser()?.username,
-        );
-        if (error) {
-            this.errorMessage = error;
-            return;
-        }
+    private save(): void {
+        const request = this.buildCreateRequest('PUBLISHED');
+        const result$ = this.editId
+            ? this.recipeService.updateRecipe(this.editId, request)
+            : this.recipeService.createRecipe(request);
 
-        if (this.pendingStatus === 'PUBLISHED') {
-            this.router.navigate(['/recipes', this.editId]);
-        } else {
-            this.successMessage = 'Draft saved. You can finish it later.';
-        }
+        this.saving.set(true);
+        result$.subscribe({
+            next: saved => this.router.navigate(['/recipes', saved.id], { replaceUrl: true }),
+            error: err => {
+                this.saving.set(false);
+                this.serverError.set(
+                    this.userService.getErrorMessage(err, 'Recipe could not be saved. Please try again.'),
+                );
+            },
+        });
     }
 
     requestDelete(): void {
@@ -455,12 +425,17 @@ export class AddRecipe {
         this.confirmAction = null;
         if (!this.editId) return;
 
-        const error = this.recipeService.deleteRecipe(this.editId, this.userService.currentUser()?.username);
-        if (error) {
-            this.errorMessage = error;
-            return;
-        }
-        this.router.navigateByUrl('/profile');
+        this.serverError.set('');
+        this.saving.set(true);      // iskljucuje dugmad dok traje brisanje
+        this.recipeService.deleteRecipe(this.editId).subscribe({
+            next: () => this.router.navigateByUrl('/profile', { replaceUrl: true }),
+            error: err => {
+                this.saving.set(false);
+                this.serverError.set(
+                    this.userService.getErrorMessage(err, 'The recipe could not be deleted. Please try again.'),
+                );
+            },
+        });
     }
 
     closeDialog(): void {
@@ -498,6 +473,7 @@ export class AddRecipe {
         };
     }
 
+    // izdvaja samo polja koja bekend trenutno prima (RecipeRequest.java)
     private buildCreateRequest(status: RecipeStatus): CreateRecipeRequest {
         const recipe = this.buildRecipe(status);
         return {

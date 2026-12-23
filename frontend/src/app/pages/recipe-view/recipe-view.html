@@ -15,9 +15,17 @@
                 >
                     Report recipe
                 </button>
-                @if (canManage) {
+                    @if (canManage()) {
                     <a [routerLink]="['/recipes', recipeId, 'edit']" class="btn btn-sm btn-quiet recipe-view__action">Edit</a>
-                    <button type="button" class="btn btn-sm btn-quiet recipe-view__action" (click)="showDeleteDialog.set(true)">
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-quiet recipe-view__action"
+                        [disabled]="deleting()"
+                        (click)="showDeleteDialog.set(true)"
+                    >
+                        @if (deleting()) {
+                            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                        }
                         Delete
                     </button>
                 }

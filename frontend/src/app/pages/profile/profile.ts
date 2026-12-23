@@ -1,9 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { DIETARY_PREFERENCES, UserService } from '../../user.service';
 import { RecipeService } from '../../recipes/recipe.service';
-import { MEAL_TYPES, labelOf } from '../../recipes/recipe-details.model';
+import { ApiRecipe, MEAL_TYPES, labelOf } from '../../recipes/recipe-details.model';
 
 @Component({
   selector: 'app-profile',
@@ -16,7 +16,8 @@ export class Profile {
   private router = inject(Router);
   private recipeService = inject(RecipeService);
   readonly user = this.userService.currentUser;
-  // initials are if a user does not have a picture
+
+  // inicijali se prikazuju ako korisnik nema profilnu sliku
   readonly initials = computed(() => {
     const user = this.user();
     if (!user) return '?';
@@ -34,21 +35,44 @@ export class Profile {
     return DIETARY_PREFERENCES.find(option => option.value === value)?.label ?? 'No restrictions';
   });
 
-  readonly myRecipes = computed(() => {
-    const username = this.user()?.username;
-    return this.recipeService
-      .myRecipes()
-      .filter(recipe => recipe.authorUsername === username)
-      .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
-  });
+  // recepti sa bekenda (GET /api/recipes/mine), vec sortirani od najnovijeg
+  readonly myRecipes = signal<ApiRecipe[]>([]);
+  readonly recipesLoading = signal(true);   // true dok cekamo odgovor bekenda
+  readonly recipesError = signal('');
 
   readonly addedRecipesCount = computed(() => this.myRecipes().length);
+
+  readonly publishedRecipesCount = computed(
+    () => this.myRecipes().filter(recipe => recipe.status === 'PUBLISHED').length,
+  );
+
+  readonly savedRecipesCount = 0;           // omiljeni recepti jos nisu implementirani
+
+  constructor() {
+    this.loadRecipes();
+  }
+
+  loadRecipes(): void {
+    this.recipesLoading.set(true);
+    this.recipesError.set('');
+
+    this.recipeService.fetchMyRecipes().subscribe({
+      next: recipes => {
+        this.myRecipes.set(recipes);
+        this.recipesLoading.set(false);
+      },
+      error: err => {
+        this.recipesError.set(
+          this.userService.getErrorMessage(err, 'Your recipes could not be loaded.'),
+        );
+        this.recipesLoading.set(false);
+      },
+    });
+  }
+
   mealLabel(value: string): string {
     return labelOf(MEAL_TYPES, value);
   }
-
-
-  readonly savedRecipesCount = 0;
 
   logout(): void {
     this.userService.logout();

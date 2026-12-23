@@ -5,7 +5,6 @@
       <h1>Report management</h1>
       <p class="admin-intro">Review reported content and past decisions.</p>
     </div>
-    <a class="btn btn-quiet" routerLink="/admin/catalog">← Manage catalog</a>
   </header>
 
   <nav class="catalog-tabs" aria-label="Report sections">
@@ -163,34 +162,18 @@
   } @if (report.contentRemoved) {
   <p class="alert alert-secondary">The reported content was permanently removed.</p>
   } @else if (data.recipe; as recipe) {
-  <section class="preview">
-    <h3 class="h6">{{ recipe.name }} · by {{ recipe.authorUsername }}</h3>
+  <section class="preview" [class.preview--photo]="report.contentType === 'PHOTO'">
     @if (recipe.coverImage) {
     <img [src]="recipe.coverImage" [alt]="'Cover photo of ' + recipe.name" />
-    } @if (report.contentType === 'RECIPE') {
-    <p>
-      {{ recipe.mealType }} · {{ recipe.dishType }} · {{ recipe.dietType }} · {{ recipe.time }} min
-      · {{ recipe.servings }} servings
-    </p>
-    @if (recipe.origin) {
-    <p>{{ recipe.origin }}</p>
-    } @if (recipe.story) {
-    <p class="reason">{{ recipe.story }}</p>
     }
-    <details>
-      <summary>Ingredients and instructions</summary>
-      <ul>
-        @for (item of recipe.ingredients; track item.id) {
-        <li>{{ item.amount }} {{ item.unit }} {{ item.ingredient }}</li>
-        }
-      </ul>
-      <ol>
-        @for (step of recipe.steps; track step.id) {
-        <li><strong>{{ step.title }}</strong> {{ step.description }}</li>
-        }
-      </ol>
-    </details>
-    }
+    <div>
+      <h3 class="h6 mb-1">{{ recipe.name }}</h3>
+      <p class="mb-2">by {{ recipe.authorUsername }}</p>
+      <a [routerLink]="['/recipes', recipe.id]" target="_blank" rel="noopener">
+        View full recipe <span aria-hidden="true">↗</span>
+        <span class="visually-hidden">(opens in a new tab)</span>
+      </a>
+    </div>
   </section>
   } @else {
   <p class="alert alert-secondary">This content is unavailable for preview or removal.</p>
@@ -219,7 +202,12 @@
       <p>Accept this report and notify the reporter?</p>
       @if (data.recipe) {
       <label class="form-check">
-        <input type="checkbox" class="form-check-input" name="remove" [(ngModel)]="removeContent" />
+        <input
+          type="checkbox"
+          class="form-check-input"
+          name="removeContent"
+          [(ngModel)]="removeContent"
+        />
         Permanently delete {{ report.contentType === 'PHOTO' ? 'the cover photo only' : 'the entire
         recipe' }}
       </label>

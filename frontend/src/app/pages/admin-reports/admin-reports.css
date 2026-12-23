@@ -1,11 +1,13 @@
-.admin-page, .management-card {
+.admin-page,
+.management-card {
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
 .type-filter {
   width: auto;
 }
-td, dialog {
+td,
+dialog {
   overflow-wrap: anywhere;
 }
 dialog {
@@ -37,7 +39,18 @@ dialog::backdrop {
   border-radius: var(--radius);
   margin: 0.75rem auto;
 }
-summary {
+.preview:not(.preview--photo) {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.preview:not(.preview--photo) img {
+  width: min(30%, 7rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin: 0;
+}
+.preview a {
   color: var(--color-brand);
   font-weight: 700;
 }

@@ -10,6 +10,7 @@ import { AddRecipe } from './pages/add-recipe/add-recipe';
 import { recipeOwnerGuard } from './recipe-owner.guard';
 import { authGuard } from './auth.guard';
 import { adminGuard } from './admin/admin.guard';
+import { AdminLayout } from './admin/admin-layout';
 import { AdminCatalog } from './pages/admin-catalog/admin-catalog';
 import { Notifications } from './pages/notifications/notifications';
 import { MyReports } from './pages/my-reports/my-reports';
@@ -26,10 +27,17 @@ export const routes: Routes = [
     { path: 'recipes/:id', component: RecipeView },
     { path: 'recipes/:id/edit', component: AddRecipe, canActivate: [recipeOwnerGuard] },
     { path: 'profile', component: Profile, canActivate: [authGuard] },
-    { path: 'admin/catalog', component: AdminCatalog, canActivate: [authGuard, adminGuard] },
     {
-        path: 'admin/reports',
-        canActivate: [authGuard, adminGuard],
-        loadComponent: () => import('./pages/admin-reports/admin-reports').then(m => m.AdminReports),
+        path: 'admin',
+        component: AdminLayout,
+        canActivateChild: [authGuard, adminGuard],
+        children: [
+            { path: '', pathMatch: 'full', redirectTo: 'catalog' },
+            { path: 'catalog', component: AdminCatalog },
+            {
+                path: 'reports',
+                loadComponent: () => import('./pages/admin-reports/admin-reports').then(m => m.AdminReports),
+            },
+        ],
     },
 ];

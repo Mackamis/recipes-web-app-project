@@ -14,7 +14,18 @@
             <p class="add-recipe__muted mb-4">Bring your favourite recipe to the table.</p>
         }
 
-        <form [formGroup]="form" novalidate>
+        @if (loading()) {
+            <div class="d-flex justify-content-center py-5">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Loading recipe...</span>
+                </div>
+            </div>
+        }
+        @if (loadError()) {
+            <div class="alert alert-danger" role="alert">{{ loadError() }}</div>
+        }
+
+        <form [formGroup]="form" [class.d-none]="loading() || loadError()" novalidate>
 
             <h2 class="add-recipe__section mb-2">Cover photo</h2>
 
@@ -423,15 +434,6 @@
                 <div class="small">Your rating will appear once people review your recipe.</div>
             </div>
 
-            @if (successMessage) {
-                <div class="alert alert-success" role="status">{{ successMessage }}</div>
-            }
-
-                        @if (errorMessage) {
-                <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-            }
-
-            <!-- NOVO: greska koju je vratio bekend (Bootstrap: alert alert-danger) -->
             @if (serverError()) {
                 <div class="alert alert-danger" role="alert">{{ serverError() }}</div>
             }
@@ -444,11 +446,17 @@
                 <button type="button" class="btn btn-brand add-recipe__publish" (click)="publish()" [disabled]="saving()">
                     @if (saving()) {
                         <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-                        Publishing...
+                        Please wait...
                     } @else {
                         {{ isEdit && wasPublished ? 'Save changes' : 'Publish recipe' }}
                     }
                 </button>
+
+                @if (isEdit) {
+                    <button type="button" class="btn btn-outline-danger" (click)="requestDelete()" [disabled]="saving()">
+                        Delete recipe
+                    </button>
+                }
             </div>
         </form>
     </div>

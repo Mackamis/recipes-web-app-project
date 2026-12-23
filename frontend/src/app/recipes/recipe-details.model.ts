@@ -98,6 +98,7 @@ export interface RecipeDetails {
     readonly name: string;
     readonly description: string;
     readonly author: string;
+    readonly authorUsername?: string;
     readonly mealType: string;
     readonly dishType: string;
     readonly dietType: string;
@@ -138,11 +139,6 @@ export interface NewRecipe {
     readonly coverImage: string | null;
     readonly additionalImages: readonly string[];
     readonly status: RecipeStatus;
-}
-
-export interface SavedRecipe extends NewRecipe {
-    readonly id: string;
-    readonly createdAt: string;
 }
 
 export function labelOf(options: readonly SelectOption[], value: string): string {

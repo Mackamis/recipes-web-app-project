@@ -1,24 +1,20 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Recipe } from './recipe.model';
 import {
-  ALLERGENS,
   ApiRecipe,
   CreateRecipeRequest,
   DIET_TYPES,
   DISH_TYPES,
   INGREDIENT_OPTIONS,
   MEAL_TYPES,
-  NewRecipe,
   RecipeDetails,
-  SavedRecipe,
   labelOf,
 } from './recipe-details.model';
 
 const RECIPES_KEY = 'recipes';
 const RECIPE_DETAILS_KEY = 'recipeDetails';
-const ADDED_RECIPES_KEY = 'addedRecipes';
 const API_URL = 'http://localhost:8080';  // adresa Spring Boot bekenda
 
 @Injectable({ providedIn: 'root' })
@@ -183,18 +179,8 @@ export class RecipeService {
     this.mockRecipeDetails,
   ]);
 
-  private readonly addedRecipes = signal<SavedRecipe[]>(
-    this.loadFromStorage(ADDED_RECIPES_KEY, []),
-  );
-
-  readonly myRecipes = this.addedRecipes.asReadonly();
-
-  private readonly allCards = computed<Recipe[]>(() => [
-    ...this.recipes(),
-    ...this.addedRecipes()
-      .filter(recipe => recipe.status === 'PUBLISHED')
-      .map(recipe => this.toCard(recipe)),
-  ]);
+// probni recepti za pocetnu stranicu (pravi recepti korisnika stizu sa bekenda)
+  private readonly allCards = this.recipes.asReadonly();
 
   private readonly pantryRecipeIds = new Set([
     'crispy-chickpea-bowls',
@@ -219,10 +205,6 @@ export class RecipeService {
   }
 
   getRecipeDetails(id: string): RecipeDetails {
-    const added = this.addedRecipes().find(recipe => recipe.id === id);
-    if (added) {
-      return this.toDetails(added);
-    }
     const found = this.recipeDetails.find(recipe => recipe.id === id);
     if (found) {
       return found;
@@ -253,76 +235,34 @@ export class RecipeService {
     };
   }
 
-  addRecipe(recipe: NewRecipe): SavedRecipe | null {
-    const saved: SavedRecipe = {
-      ...recipe,
-      id: crypto.randomUUID(),              // jedinstven id koji generise internet citac
-      createdAt: new Date().toISOString(),
-    };
-
-    const next = [...this.addedRecipes(), saved];
-
-    if (!this.saveToStorage(ADDED_RECIPES_KEY, next)) {
-      return null;
-    }
-    this.addedRecipes.set(next);
-    return saved;
-  }
-
-  isOwnedBy(id: string, username: string | undefined): boolean {
-    if (!username) return false;
-    return this.addedRecipes().some(recipe => recipe.id === id && recipe.authorUsername === username);
-  }
-
-  getOwnRecipe(id: string, username: string | undefined): SavedRecipe | undefined {
-    return this.addedRecipes().find(recipe => recipe.id === id && recipe.authorUsername === username);
-  }
-
-  updateRecipe(id: string, changes: NewRecipe, username: string | undefined): string | null {
-    const current = this.getOwnRecipe(id, username);
-    if (!current) {
-      return 'You can only edit your own recipes.';
-    }
-
-    const updated: SavedRecipe = {
-      ...changes,
-      id: current.id,
-      createdAt: current.createdAt,
-      author: current.author,
-      authorUsername: current.authorUsername,
-    };
-
-    const next = this.addedRecipes().map(recipe => (recipe.id === id ? updated : recipe));
-    if (!this.saveToStorage(ADDED_RECIPES_KEY, next)) {
-      return 'Your changes could not be saved because browser storage is full. Try fewer or smaller photos.';
-    }
-    this.addedRecipes.set(next);
-    return null;
-  }
-
-  deleteRecipe(id: string, username: string | undefined): string | null {
-    if (!this.isOwnedBy(id, username)) {
-      return 'You can only delete your own recipes.';
-    }
-
-    const next = this.addedRecipes().filter(recipe => recipe.id !== id);
-    if (!this.saveToStorage(ADDED_RECIPES_KEY, next)) {
-      return 'The recipe could not be deleted. Please try again.';
-    }
-    this.addedRecipes.set(next);
-    return null;
-  }
-
-  // POST /api/recipes - salje novi recept bekendu.
+  // POST /api/recipes, salje novi recept bekendu
   createRecipe(request: CreateRecipeRequest): Observable<ApiRecipe> {
     return this.http.post<ApiRecipe>(`${API_URL}/api/recipes`, request);
   }
 
-  // GET /api/recipes/{id}
+  // GET /api/recipes/mine, svi recepti prijavljenog korisnika (i draftovi), najnoviji su prvi
+  fetchMyRecipes(): Observable<ApiRecipe[]> {
+    return this.http.get<ApiRecipe[]>(`${API_URL}/api/recipes/mine`);
+  }
+
+  // GET /api/recipes/{id}, recept tacno onakav kakav ga vraca bekend
+  fetchApiRecipe(id: string): Observable<ApiRecipe> {
+    return this.http.get<ApiRecipe>(`${API_URL}/api/recipes/${id}`);
+  }
+
+  // isti recept, ali pripremljen za prikaz (npr. "LUNCH" postaje "Lunch")
   fetchRecipe(id: string): Observable<RecipeDetails> {
-    return this.http
-      .get<ApiRecipe>(`${API_URL}/api/recipes/${id}`)
-      .pipe(map(recipe => this.apiToDetails(recipe)));
+    return this.fetchApiRecipe(id).pipe(map(recipe => this.apiToDetails(recipe)));
+  }
+
+  // PUT /api/recipes/{id}, bekend dozvoljava izmenu samo autoru
+  updateRecipe(id: string, request: CreateRecipeRequest): Observable<ApiRecipe> {
+    return this.http.put<ApiRecipe>(`${API_URL}/api/recipes/${id}`, request);
+  }
+
+  // DELETE /api/recipes/{id}, bekend dozvoljava brisanje samo autoru i vraca prazan odgovor
+  deleteRecipe(id: string): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/api/recipes/${id}`);
   }
 
   isBackendId(id: string): boolean {
@@ -336,6 +276,7 @@ export class RecipeService {
       name: recipe.name,
       description: this.shortText(story),
       author: recipe.authorFullName || recipe.authorUsername,
+      authorUsername: recipe.authorUsername,
       mealType: labelOf(MEAL_TYPES, recipe.mealType),
       dishType: labelOf(DISH_TYPES, recipe.dishType),
       dietType: labelOf(DIET_TYPES, recipe.dietType),
@@ -357,47 +298,6 @@ export class RecipeService {
       origin: recipe.origin ?? '',
       story,
       grade: null, // ocene jos ne postoje
-    };
-  }
-
-  private toCard(recipe: SavedRecipe): Recipe {
-    return {
-      id: recipe.id,
-      name: recipe.name,
-      description: this.shortText(recipe.story),
-      time: recipe.time ?? 0,
-      category: labelOf(MEAL_TYPES, recipe.mealType),
-      imageUrl: recipe.coverImage ?? '',
-      releaseDate: recipe.createdAt,
-      grade: 0,
-    };
-  }
-
-  private toDetails(recipe: SavedRecipe): RecipeDetails {
-    return {
-      id: recipe.id,
-      name: recipe.name,
-      description: this.shortText(recipe.story),
-      author: recipe.author,
-      mealType: labelOf(MEAL_TYPES, recipe.mealType),
-      dishType: labelOf(DISH_TYPES, recipe.dishType),
-      dietType: labelOf(DIET_TYPES, recipe.dietType),
-      allergens: recipe.allergens.map(value => labelOf(ALLERGENS, value)),
-      servings: recipe.servings ?? 1,
-      time: recipe.time ?? 0,
-      imageUrl: recipe.coverImage ?? '',
-      ingredients: recipe.ingredients.map(item => ({
-        amount: item.amount,
-        unit: item.amount === null || item.unit === 'piece' ? '' : item.unit,
-        name:
-          item.amount === null
-            ? `${labelOf(INGREDIENT_OPTIONS, item.ingredient)}, to taste`
-            : labelOf(INGREDIENT_OPTIONS, item.ingredient),
-      })),
-      steps: recipe.steps,
-      origin: recipe.origin,
-      story: recipe.story,
-      grade: null,
     };
   }
 

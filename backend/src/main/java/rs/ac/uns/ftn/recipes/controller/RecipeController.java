@@ -29,6 +29,11 @@ public class RecipeController {
     }
 
     // GET /api/recipes/mine, svi moji recepti, ukljucujuci draftove
+    @GetMapping
+    public java.util.List<rs.ac.uns.ftn.recipes.dto.RecipeResponse> findPublished() {
+        return recipeService.findPublished();
+    }
+
     @GetMapping("/mine")
     public ResponseEntity<List<RecipeResponse>> getMyRecipes(Authentication authentication) {
         return ResponseEntity.ok(recipeService.findMine(currentUser(authentication)));

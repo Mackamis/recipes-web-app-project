@@ -6,6 +6,8 @@ import rs.ac.uns.ftn.recipes.model.User;
 import java.util.List;
 
 public interface RecipeService {
+    java.util.List<rs.ac.uns.ftn.recipes.dto.RecipeResponse> findPublished();
+
     // kreira i cuva novi recept ciji je autor prijavljeni korisnik
     RecipeResponse create(RecipeRequest request, User currentUser);
 

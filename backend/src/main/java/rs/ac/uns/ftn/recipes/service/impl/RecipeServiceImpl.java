@@ -56,6 +56,14 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<RecipeResponse> findPublished() {
+        return recipeRepository.findAll().stream()
+                .filter(r -> r.getStatus() == rs.ac.uns.ftn.recipes.model.RecipeStatus.PUBLISHED)
+                .map(RecipeResponse::new).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<RecipeResponse> findMine(User currentUser) {
         return recipeRepository.findAllByAuthorIdOrderByCreatedAtDesc(currentUser.getId()).stream().map(RecipeResponse::new).toList();
     }

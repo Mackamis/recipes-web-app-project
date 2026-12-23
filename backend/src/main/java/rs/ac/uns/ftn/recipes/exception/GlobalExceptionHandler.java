@@ -35,7 +35,14 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", ex.getMessage()));
     }
 
-    // neko polje zahteva nije proslo validaciju, 400 bas request
+    // korisnik je prijavljen, ali nema pravo na ovu akciju (npr. menja tudji recept), 403 forbidden
+    @ExceptionHandler(ForbiddenActionException.class)
+    public ResponseEntity<Map<String, String>> handleForbidden(ForbiddenActionException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", ex.getMessage()));
+    }
+
+    // neko polje zahteva nije proslo validaciju, 400 bad request
     // vraca se poruka prvog nevalidnog polja
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {

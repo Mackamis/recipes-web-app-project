@@ -23,6 +23,7 @@
           @if (currentUser(); as user) {
             <li class="nav-item">
               <a class="button app-navbar__action" routerLink="/map">Map</a>
+              <a class="button app-navbar__action" routerLink="/category-proposals">Proposals</a>
               <a class="button app-navbar__action app-navbar__notification-link" routerLink="/notifications">
                 Notifications
                 @if (unreadNotifications() > 0) {

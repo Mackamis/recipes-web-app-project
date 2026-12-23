@@ -14,9 +14,11 @@ import { AdminCatalog } from './pages/admin-catalog/admin-catalog';
 import { Notifications } from './pages/notifications/notifications';
 import { MyReports } from './pages/my-reports/my-reports';
 
+import { CategoryProposals } from './pages/category-proposals/category-proposals';
 
 export const routes: Routes = [
     { path: 'map', loadComponent: () => import('./pages/recipe-map/recipe-map').then(m => m.RecipeMap), canActivate: [authGuard] },
+    { path: 'category-proposals', component: CategoryProposals, canActivate: [authGuard] },
     { path: '', component: Home },
     { path: 'browse', component: Browse },
     { path: 'register', component: RegisterComponent },

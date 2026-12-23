@@ -1,0 +1,27 @@
+<div class="container py-4">
+  <h1>Category proposals</h1>
+  @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }}</p> }
+  @if (!isAdmin) {
+    <form class="row g-2 mb-4" (ngSubmit)="send()" #f="ngForm">
+      <input class="form-control" name="item" [(ngModel)]="form.item" required maxlength="100" placeholder="Item that needs a new category" />
+      <input class="form-control" name="name" [(ngModel)]="form.name" required maxlength="60" placeholder="Suggested category name" />
+      <textarea class="form-control" name="explanation" [(ngModel)]="form.explanation" maxlength="500" placeholder="Explanation (optional)"></textarea>
+      <button class="btn btn-success" [disabled]="f.invalid">Send proposal</button>
+    </form>
+  }
+  <ul class="list-group">
+    @for (p of proposals(); track p.id) {
+      <li class="list-group-item">
+        <strong>{{ p.name }}</strong> for {{ p.item }} (by {{ p.author }}), {{ p.status.toLowerCase() }}
+        @if (p.explanation) { <div>{{ p.explanation }}</div> }
+        @if (p.adminNote) { <div>Admin: {{ p.adminNote }}</div> }
+        @if (isAdmin && p.status === 'PENDING') {
+          <input #note class="form-control my-2" maxlength="200" placeholder="Note or other category" />
+          <button class="btn btn-success btn-sm me-2" (click)="decide(p, 'ACCEPTED', note.value)">Accept</button>
+          <button class="btn btn-outline-danger btn-sm me-2" (click)="decide(p, 'REJECTED', note.value)">Reject</button>
+          <button class="btn btn-outline-secondary btn-sm" (click)="decide(p, 'ALTERNATIVE', note.value)">Suggest other</button>
+        }
+      </li>
+    } @empty { <li class="list-group-item">No proposals yet.</li> }
+  </ul>
+</div>

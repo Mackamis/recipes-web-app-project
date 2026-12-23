@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   AdminCatalogService,
   CATALOG_SECTIONS,
@@ -10,7 +11,7 @@ import {
 
 @Component({
   selector: 'app-admin-catalog',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './admin-catalog.html',
   styleUrl: './admin-catalog.css',
 })

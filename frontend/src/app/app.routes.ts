@@ -27,4 +27,9 @@ export const routes: Routes = [
     { path: 'recipes/:id/edit', component: AddRecipe, canActivate: [recipeOwnerGuard] },
     { path: 'profile', component: Profile, canActivate: [authGuard] },
     { path: 'admin/catalog', component: AdminCatalog, canActivate: [authGuard, adminGuard] },
+    {
+        path: 'admin/reports',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./pages/admin-reports/admin-reports').then(m => m.AdminReports),
+    },
 ];

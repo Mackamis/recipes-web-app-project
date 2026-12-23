@@ -1,0 +1,249 @@
+<main class="admin-page">
+  <header class="admin-heading">
+    <div>
+      <p class="admin-eyebrow">ADMINISTRATION</p>
+      <h1>Report management</h1>
+      <p class="admin-intro">Review reported content and past decisions.</p>
+    </div>
+    <a class="btn btn-quiet" routerLink="/admin/catalog">← Manage catalog</a>
+  </header>
+
+  <nav class="catalog-tabs" aria-label="Report sections">
+    @for (tab of sections; track tab) {
+    <button
+      class="catalog-tab"
+      [class.catalog-tab--active]="section() === tab"
+      [attr.aria-pressed]="section() === tab"
+      (click)="select(tab)"
+    >
+      {{ tab }} <span class="catalog-tab__count">{{ groups()[tab].length }}</span>
+    </button>
+    }
+  </nav>
+
+  <section class="management-card" aria-labelledby="section-heading">
+    <div class="management-card__header">
+      <h2 id="section-heading">{{ section() }} reports</h2>
+      <button class="text-action" (click)="load()" [disabled]="loading() || opening()">
+        Refresh
+      </button>
+    </div>
+    <div class="catalog-toolbar">
+      <label class="search-field">
+        <span class="search-field__icon" aria-hidden="true">⌕</span>
+        <input
+          class="form-control"
+          type="search"
+          aria-label="Search reports"
+          placeholder="Search content, reporter, reason…"
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event); page.set(1)"
+        />
+      </label>
+      <select
+        class="form-select type-filter"
+        aria-label="Content type"
+        [ngModel]="type()"
+        (ngModelChange)="type.set($event); page.set(1)"
+      >
+        <option value="">All content</option>
+        <option value="RECIPE">Recipes</option>
+        <option value="PHOTO">Photos</option>
+        <option value="COMMENT">Comments</option>
+      </select>
+    </div>
+    @if (error()) {
+    <div class="alert alert-danger mx-3" role="alert">{{ error() }}</div>
+    } @if (success()) {
+    <div class="success-message" role="status">{{ success() }}</div>
+    } @if (loading()) {
+    <p class="empty-state" role="status">Loading reports…</p>
+    } @else {
+    <div class="table-responsive catalog-table-wrap">
+      <table class="table catalog-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Content</th>
+            <th scope="col">Reporter</th>
+            <th scope="col" [attr.aria-sort]="newestFirst() ? 'descending' : 'ascending'">
+              <button class="sort-button" (click)="newestFirst.set(!newestFirst()); page.set(1)">
+                Submitted <span aria-hidden="true">{{ newestFirst() ? '↓' : '↑' }}</span>
+              </button>
+            </th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (report of visible(); track report.id) {
+          <tr>
+            <td class="item-name">
+              <small class="d-block text-secondary"
+                >#{{ report.id }} · {{ report.contentType | titlecase }}</small
+              >
+              {{ report.contentLabel }}
+            </td>
+            <td>{{ report.submittedBy }}</td>
+            <td>{{ report.submittedAt | date:'mediumDate' }}</td>
+            <td><span class="item-count">{{ report.status | titlecase }}</span></td>
+            <td class="text-end">
+              <button
+                class="text-action"
+                [disabled]="!!opening()"
+                (click)="open(report.id, review)"
+              >
+                {{ opening() === report.id ? 'Opening…' : report.status === 'NEW' ? 'Review' :
+                'Details' }}
+              </button>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="5" class="empty-state">
+              {{ query() || type() ? 'No matching reports.' : 'No ' + section().toLowerCase() + '
+              reports.' }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <footer class="table-footer">
+      <p>{{ filtered().length }} {{ filtered().length === 1 ? 'report' : 'reports' }}</p>
+      <div class="pagination-controls">
+        <button
+          class="page-button"
+          aria-label="Previous page"
+          [disabled]="page() === 1"
+          (click)="page.set(page() - 1)"
+        >
+          ‹
+        </button>
+        Page {{ page() }} of {{ totalPages() }}
+        <button
+          class="page-button"
+          aria-label="Next page"
+          [disabled]="page() >= totalPages()"
+          (click)="page.set(page() + 1)"
+        >
+          ›
+        </button>
+      </div>
+    </footer>
+    }
+  </section>
+</main>
+
+<dialog
+  #review
+  aria-labelledby="review-title"
+  (cancel)="saving() ? $event.preventDefault() : true"
+  (close)="details.set(null)"
+>
+  <header class="d-flex justify-content-between align-items-center">
+    <h2 id="review-title" class="h5 mb-0">Report #{{ details()?.report?.id }}</h2>
+    <button
+      class="icon-button"
+      aria-label="Close report"
+      [disabled]="saving()"
+      (click)="review.close()"
+    >
+      ×
+    </button>
+  </header>
+  @if (details(); as data) { @let report = data.report;
+  <p class="small text-secondary mt-2">
+    {{ report.contentType | titlecase }} · {{ report.status | titlecase }} · {{ report.submittedBy
+    }} · {{ report.submittedAt | date:'medium' }}
+  </p>
+  <h3 class="h5">{{ report.contentLabel }}</h3>
+  <p class="reason"><strong>Report reason:</strong> {{ report.reason }}</p>
+  @if (report.rejectionReason) {
+  <p class="reason"><strong>Reason for rejection:</strong> {{ report.rejectionReason }}</p>
+  } @if (report.contentRemoved) {
+  <p class="alert alert-secondary">The reported content was permanently removed.</p>
+  } @else if (data.recipe; as recipe) {
+  <section class="preview">
+    <h3 class="h6">{{ recipe.name }} · by {{ recipe.authorUsername }}</h3>
+    @if (recipe.coverImage) {
+    <img [src]="recipe.coverImage" [alt]="'Cover photo of ' + recipe.name" />
+    } @if (report.contentType === 'RECIPE') {
+    <p>
+      {{ recipe.mealType }} · {{ recipe.dishType }} · {{ recipe.dietType }} · {{ recipe.time }} min
+      · {{ recipe.servings }} servings
+    </p>
+    @if (recipe.origin) {
+    <p>{{ recipe.origin }}</p>
+    } @if (recipe.story) {
+    <p class="reason">{{ recipe.story }}</p>
+    }
+    <details>
+      <summary>Ingredients and instructions</summary>
+      <ul>
+        @for (item of recipe.ingredients; track item.id) {
+        <li>{{ item.amount }} {{ item.unit }} {{ item.ingredient }}</li>
+        }
+      </ul>
+      <ol>
+        @for (step of recipe.steps; track step.id) {
+        <li><strong>{{ step.title }}</strong> {{ step.description }}</li>
+        }
+      </ol>
+    </details>
+    }
+  </section>
+  } @else {
+  <p class="alert alert-secondary">This content is unavailable for preview or removal.</p>
+  } @if (report.status === 'NEW') { @if (!action) {
+  <div class="actions">
+    <button class="btn btn-quiet" (click)="choose('REJECTED')">Reject report</button>
+    <button class="btn btn-brand" (click)="choose('ACCEPTED')">Accept report</button>
+  </div>
+  } @else {
+  <form class="mt-3" (ngSubmit)="submit(review)">
+    <fieldset [disabled]="saving()">
+      @if (action === 'REJECTED') {
+      <label class="editor-field"
+        >Reason for rejection (required)
+        <textarea
+          class="form-control"
+          name="reason"
+          rows="3"
+          required
+          maxlength="500"
+          [(ngModel)]="reason"
+        ></textarea>
+      </label>
+      <small>This reason will be sent to the reporter. {{ reason.length }}/500</small>
+      } @else {
+      <p>Accept this report and notify the reporter?</p>
+      @if (data.recipe) {
+      <label class="form-check">
+        <input type="checkbox" class="form-check-input" name="remove" [(ngModel)]="removeContent" />
+        Permanently delete {{ report.contentType === 'PHOTO' ? 'the cover photo only' : 'the entire
+        recipe' }}
+      </label>
+      @if (removeContent) {
+      <p class="text-danger mt-2" role="alert">
+        This cannot be undone. The author will also be notified.
+      </p>
+      } } } @if (decisionError()) {
+      <p class="form-error" role="alert">{{ decisionError() }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="btn btn-quiet" (click)="choose(null)">Cancel</button>
+        <button
+          type="submit"
+          class="btn"
+          [class.btn-danger]="removeContent"
+          [class.btn-brand]="!removeContent"
+          [disabled]="saving() || (action === 'REJECTED' && !reason.trim())"
+        >
+          {{ saving() ? 'Saving…' : action === 'REJECTED' ? 'Confirm rejection' : removeContent ?
+          'Accept and delete' : 'Confirm acceptance' }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+  } } }
+</dialog>

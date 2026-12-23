@@ -6,7 +6,7 @@
         </button>
                 <span class="recipe-view__topbar-title">Recipe</span>
 
-        @if (currentUser()) {
+        @if (currentUser() && recipeData()) {
             <div class="ms-auto d-flex gap-2">
                 <button
                     type="button"
@@ -53,7 +53,11 @@
         <div class="col-12 col-lg-5">
 
             <div class="recipe-view__image position-relative">
-                <img [src]="recipe.imageUrl" [alt]="recipe.name" class="w-100 rounded-4" />
+                @if (recipe.imageUrl) {
+                    <img [src]="recipe.imageUrl" [alt]="recipe.name" class="w-100 rounded-4" />
+                } @else {
+                    <div class="rounded-4 bg-body-tertiary text-secondary text-center py-5">No cover photo</div>
+                }
                 <button
                     type="button"
                     class="btn recipe-view__heart position-absolute"
@@ -64,7 +68,7 @@
                 >
                     {{ isSaved() ? '♥' : '♡' }}
                 </button>
-                @if (currentUser()) {
+                @if (currentUser() && recipe.imageUrl) {
                     <button
                         type="button"
                         class="btn recipe-view__photo-report recipe-view__report-action position-absolute"

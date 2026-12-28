@@ -1,5 +1,8 @@
 package rs.ac.uns.ftn.recipes.service.impl;
 
+import org.springframework.transaction.annotation.Transactional;
+import rs.ac.uns.ftn.recipes.dto.ProfileUpdateRequest;
+import rs.ac.uns.ftn.recipes.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -54,5 +57,17 @@ public class UserServiceImpl implements UserService {
         u.setRoles(roleRepository.findByName("ROLE_USER"));
         // memberSince se postavlja automatski u User.onCreate() (@PrePersist)
         return userRepository.save(u);
+    }
+
+    @Override
+    @Transactional
+    public User updateProfile(Long userId, ProfileUpdateRequest req) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+
+        user.setRegion(req.getRegion().trim());
+        user.setBio(req.getBio() == null ? "" : req.getBio().trim());
+        user.setProfileImage(req.getProfileImage()); // null = korisnik je uklonio sliku
+
+        return userRepository.save(user);
     }
 }

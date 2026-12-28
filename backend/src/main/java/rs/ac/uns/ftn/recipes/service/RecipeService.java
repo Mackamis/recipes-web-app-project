@@ -25,4 +25,6 @@ public interface RecipeService {
     void delete(Long id, User currentUser);
 
     List<RecipeResponse> findLatestPublished();
+
+    List<RecipeResponse> findPopularPublished();
 }

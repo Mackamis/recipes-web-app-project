@@ -46,6 +46,11 @@ public class RecipeController {
         return ResponseEntity.ok(recipeService.findLatestPublished());
     }
 
+    @GetMapping("/popular")
+    public ResponseEntity<List<RecipeResponse>> getPopularRecipes() {
+        return ResponseEntity.ok(recipeService.findPopularPublished());
+    }
+
     // GET /api/recipes/{id}, jedan recept
     @GetMapping("/{id}")
     public ResponseEntity<RecipeResponse> getRecipe(@PathVariable Long id, Authentication authentication) {

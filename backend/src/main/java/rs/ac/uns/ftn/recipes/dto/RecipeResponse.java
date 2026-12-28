@@ -15,6 +15,8 @@ public class RecipeResponse {
 
     private Long id;
     private String name;
+    private Double averageRating;
+    private int ratingCount;
     private Integer servings;
     private Integer time;
     private String mealType;
@@ -34,6 +36,8 @@ public class RecipeResponse {
     public RecipeResponse(Recipe recipe) {
         this.id = recipe.getId();
         this.name = recipe.getName();
+        this.averageRating = recipe.getAverageRating();
+        this.ratingCount = recipe.getRatingCount();
         this.servings = recipe.getServings();
         this.time = recipe.getPreparationTime();
         this.mealType = recipe.getMealType();

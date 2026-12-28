@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Recipe } from '../../recipes/recipe.model';
@@ -8,7 +9,7 @@ const CARDS_PER_SLIDE = 3;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   styleUrl: './home.css',
   templateUrl: './home.html',
 })
@@ -16,7 +17,11 @@ export class Home {
   private readonly recipeService = inject(RecipeService);
   private readonly userService = inject(UserService);
 
+  readonly popularRecipes = signal<Recipe[]>([]);
+  readonly popularLoading = signal(true);
+  readonly popularError = signal(false);
   readonly latestRecipes = signal<Recipe[]>([]);
+  readonly pantrySamples = computed(() => this.latestRecipes().slice(-CARDS_PER_SLIDE));
   readonly loading = signal(true);      // true dok cekamo odgovor
   readonly errorMessage = signal('');
 
@@ -31,6 +36,22 @@ export class Home {
 
   constructor() {
     this.loadRecipes();
+    this.loadPopularRecipes();
+  }
+
+  loadPopularRecipes(): void {
+    this.popularLoading.set(true);
+    this.popularError.set(false);
+    this.recipeService.fetchPopularRecipes().subscribe({
+      next: recipes => {
+        this.popularRecipes.set(recipes);
+        this.popularLoading.set(false);
+      },
+      error: () => {
+        this.popularError.set(true);
+        this.popularLoading.set(false);
+      },
+    });
   }
 
   loadRecipes(): void {

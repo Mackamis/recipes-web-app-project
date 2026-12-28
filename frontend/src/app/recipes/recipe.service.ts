@@ -26,6 +26,12 @@ export class RecipeService {
       .pipe(map(recipes => recipes.map(recipe => this.apiToCard(recipe))));
   }
 
+  fetchPopularRecipes(): Observable<Recipe[]> {
+    return this.http
+      .get<ApiRecipe[]>(`${API_URL}/api/recipes/popular`)
+      .pipe(map(recipes => recipes.map(recipe => this.apiToCard(recipe))));
+  }
+
   // POST /api/recipes, salje novi recept bekendu
   createRecipe(request: CreateRecipeRequest): Observable<ApiRecipe> {
     return this.http.post<ApiRecipe>(`${API_URL}/api/recipes`, request);
@@ -67,6 +73,8 @@ export class RecipeService {
       name: recipe.name,
       description: this.shortText(recipe.story ?? ''),  // recept nema poseban opis, pa koristimo pocetak price
       time: recipe.time,
+      averageRating: recipe.averageRating,
+      ratingCount: recipe.ratingCount,
       category: labelOf(MEAL_TYPES, recipe.mealType),
       imageUrl: recipe.coverImage ?? '',
     };
@@ -80,6 +88,7 @@ export class RecipeService {
       description: this.shortText(story),
       author: recipe.authorFullName || recipe.authorUsername,
       authorUsername: recipe.authorUsername,
+      status: recipe.status,
       mealType: labelOf(MEAL_TYPES, recipe.mealType),
       dishType: labelOf(DISH_TYPES, recipe.dishType),
       dietType: labelOf(DIET_TYPES, recipe.dietType),
@@ -102,7 +111,8 @@ export class RecipeService {
       })),
       origin: recipe.origin ?? '',
       story,
-      grade: null, // ocene jos ne postoje
+      averageRating: recipe.averageRating,
+      ratingCount: recipe.ratingCount,
     };
   }
 

@@ -41,27 +41,7 @@
         <div class="carousel-inner">
           @for (slide of slides(); track $index) {
             <div class="carousel-item" [class.active]="$first">
-              <div class="recipe-grid">
-                @for (recipe of slide; track recipe.id) {
-                  <a class="recipe-card-link" [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'Open recipe ' + recipe.name">
-                    <article class="recipe-card">
-                      <div class="recipe-card__image">
-                        @if (recipe.imageUrl) {
-                          <img [src]="recipe.imageUrl" alt="" decoding="async" />
-                        } @else {
-                          <div class="d-flex align-items-center justify-content-center h-100 text-secondary">No cover photo</div>
-                        }
-                        <span class="recipe-card__tag">New</span>
-                      </div>
-                      <div class="recipe-card__body">
-                        <h3>{{ recipe.name }}</h3>
-                        <p>{{ recipe.description }}</p>
-                        <span class="recipe-card__meta">{{ recipe.time }} min <span aria-hidden="true">·</span> {{ recipe.category }}</span>
-                      </div>
-                    </article>
-                  </a>
-                }
-              </div>
+              <ng-container *ngTemplateOutlet="recipeGrid; context: { $implicit: slide, tag: 'New' }" />
             </div>
           }
         </div>
@@ -108,9 +88,18 @@
       </a>
     </div>
 
-    <div class="card text-center">
-      <div class="card-body py-4 text-secondary">Popular recipes will show up here once ratings are available.</div>
-    </div>
+    @if (popularLoading()) {
+      <p class="text-secondary mb-0" role="status">Loading popular recipes...</p>
+    } @else if (popularError()) {
+      <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3 mb-0" role="alert">
+        <span>Popular recipes could not be loaded.</span>
+        <button type="button" class="btn btn-sm btn-quiet" (click)="loadPopularRecipes()">Try again</button>
+      </div>
+    } @else if (popularRecipes().length) {
+      <ng-container *ngTemplateOutlet="recipeGrid; context: { $implicit: popularRecipes(), tag: null }" />
+    } @else {
+      <p class="text-secondary mb-0">No recipes have been rated yet.</p>
+    }
   </section>
 
   <section class="recipe-section" aria-labelledby="pantry-heading">
@@ -129,8 +118,39 @@
       </a>
     </div>
 
-    <div class="card text-center">
-      <div class="card-body py-4 text-secondary">Recipes that match your pantry will show up here.</div>
-    </div>
+    @if (pantrySamples().length) {
+      <ng-container *ngTemplateOutlet="recipeGrid; context: { $implicit: pantrySamples(), tag: 'Sample pick' }" />
+    } @else if (!loading() && !errorMessage()) {
+      <p class="text-secondary mb-0">No recipes have been published yet.</p>
+    }
   </section>
 </div>
+
+<ng-template #recipeGrid let-recipes let-tag="tag">
+  <div class="recipe-grid">
+    @for (recipe of recipes; track recipe.id) {
+      <a class="recipe-card-link" [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'Open recipe ' + recipe.name">
+        <article class="recipe-card">
+          <div class="recipe-card__image">
+            @if (recipe.imageUrl) {
+              <img [src]="recipe.imageUrl" alt="" decoding="async" />
+            } @else {
+              <div class="d-flex align-items-center justify-content-center h-100 text-secondary">No cover photo</div>
+            }
+            @if (tag) {
+              <span class="recipe-card__tag">{{ tag }}</span>
+            }
+            @if (recipe.ratingCount > 0 && recipe.averageRating !== null) {
+              <span class="recipe-card__rating">★ {{ recipe.averageRating.toFixed(1) }}</span>
+            }
+          </div>
+          <div class="recipe-card__body">
+            <h3>{{ recipe.name }}</h3>
+            <p>{{ recipe.description }}</p>
+            <span class="recipe-card__meta">{{ recipe.time }} min <span aria-hidden="true">·</span> {{ recipe.category }}</span>
+          </div>
+        </article>
+      </a>
+    }
+  </div>
+</ng-template>

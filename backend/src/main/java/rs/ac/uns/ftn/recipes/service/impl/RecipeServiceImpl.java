@@ -1,5 +1,7 @@
 package rs.ac.uns.ftn.recipes.service.impl;
 
+import org.springframework.data.domain.Limit;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,6 +68,13 @@ public class RecipeServiceImpl implements RecipeService {
         User author = userRepository.findByUsername(username).orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         return recipeRepository.findAllByAuthorIdAndStatusOrderByCreatedAtDesc(author.getId(), RecipeStatus.PUBLISHED)
+                .stream().map(RecipeResponse::new).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RecipeResponse> findPopularPublished() {
+        return recipeRepository.findPopular(RecipeStatus.PUBLISHED, Limit.of(3))
                 .stream().map(RecipeResponse::new).toList();
     }
 

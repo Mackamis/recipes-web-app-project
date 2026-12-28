@@ -69,7 +69,7 @@ public class WebSecurityConfig {
                 .requestMatchers("/auth/signup").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers("/error").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/recipes/latest").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/recipes/latest", "/api/recipes/popular").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/recipes/{id:\\d+}").permitAll()
                 .anyRequest().authenticated());
         http.addFilterBefore(new TokenAuthenticationFilter(tokenUtils, userDetailsService()),

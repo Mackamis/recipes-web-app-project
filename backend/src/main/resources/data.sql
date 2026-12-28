@@ -76,35 +76,35 @@ insert into catalog_entry (section, name, description) values ('allergens', 'Mil
 insert into catalog_entry (section, name, description) values ('allergens', 'Gluten', '');
 insert into catalog_entry (section, name, description) values ('allergens', 'Peanuts', '');
 
-insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at)
+insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at, average_rating, rating_count)
 values ('Chicken strips', 2, 45, 'MAINS', 'MEAT_DISH', 'NON_FASTING', 'Novi Sad, Serbia',
    'Golden, crunchy chicken with a tender middle. Crunchy like takeaway, but baked at home.',
    'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=800&q=80',
-   'PUBLISHED', 1, 'Vojvodina', '2026-12-20 18:00:00');
+   'PUBLISHED', 1, 'Vojvodina', '2026-12-20 18:00:00', 4.7, 32);
 
-insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at)
+insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at, average_rating, rating_count)
 values ('Tomato pasta salad', 4, 25, 'SALADS', 'PASTA', 'VEGAN', 'Italy',
    'A light pasta salad with fresh tomatoes and garlic oil. It tastes even better the next day.',
    'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80',
-   'PUBLISHED', 2, 'Vojvodina', '2026-12-18 12:30:00');
+   'PUBLISHED', 2, 'Vojvodina', '2026-12-18 12:30:00', 4.4, 15);
 
-insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at)
+insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at, average_rating, rating_count)
 values ('Fluffy pancakes', 4, 20, 'BREAKFAST', 'PANCAKES', 'VEGETARIAN', null,
    'Soft, golden pancakes for a slow weekend morning. Serve them with fruit or honey.',
    'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80',
-   'PUBLISHED', 1, 'Vojvodina', '2026-12-15 09:00:00');
+   'PUBLISHED', 1, 'Vojvodina', '2026-12-15 09:00:00', 4.9, 41);
 
-insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at)
+insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at, average_rating, rating_count)
 values ('Creamy onion risotto', 3, 40, 'DINNER', 'RISOTTO', 'VEGETARIAN', 'Milan, Italy',
    'A simple risotto made from pantry basics. The secret is to add the liquid slowly.',
    'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=800&q=80',
-   'PUBLISHED', 2, 'Vojvodina', '2026-12-10 19:15:00');
+   'PUBLISHED', 2, 'Vojvodina', '2026-12-10 19:15:00', 4.8, 24);
 
-insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at)
+insert into recipe (name, servings, preparation_time, meal_type, dish_type, diet_type, origin, story, cover_image, status, author_id, author_region, created_at, average_rating, rating_count)
 values ('Smoky paprika rice', 4, 35, 'LUNCH', 'VEGETABLE_DISH', 'VEGAN', null,
    'A one-pan lunch with tomatoes and smoked paprika. Add any vegetables you have left over.',
    'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80',
-   'PUBLISHED', 1, 'Vojvodina', '2026-12-05 13:45:00');
+   'PUBLISHED', 1, 'Vojvodina', '2026-12-05 13:45:00', 4.5, 18);
 
 insert into recipe_ingredient (recipe_id, ingredient_name, amount, unit) values
    (1, 'CHICKEN_BREAST', 400, 'g'),

@@ -125,6 +125,8 @@
 }
 
 .recipe-card__rating {
+  left: var(--space-3);
+  right: auto;
   color: var(--color-text-muted);
 }
 

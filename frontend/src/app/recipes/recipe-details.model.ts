@@ -111,7 +111,8 @@ export interface RecipeDetails {
     readonly steps: readonly RecipeStep[];
     readonly origin: string;
     readonly story: string;
-    readonly grade: number | null;
+    readonly averageRating: number | null;
+    readonly ratingCount: number;
 }
 
 export type RecipeStatus = 'PUBLISHED' | 'DRAFT';
@@ -182,6 +183,8 @@ export interface ApiRecipeStep {
 
 // ceo recept kako ga vraca bekend (RecipeResponse.java)
 export interface ApiRecipe {
+    readonly averageRating: number | null;
+    readonly ratingCount: number;
     readonly id: number;
     readonly name: string;
     readonly servings: number;

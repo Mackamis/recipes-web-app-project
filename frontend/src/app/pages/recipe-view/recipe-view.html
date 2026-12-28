@@ -85,6 +85,12 @@
             <h1 class="recipe-view__title mb-2">{{ recipe.name }}</h1>
             <p class="recipe-view__description mb-2">{{ recipe.description }}</p>
             <p class="recipe-view__author mb-3">by {{ recipe.author }}</p>
+            @if (recipe.ratingCount > 0 && recipe.averageRating !== null) {
+                <p class="recipe-view__muted mb-3">
+                    ★ {{ recipe.averageRating.toFixed(1) }} / 5
+                    ({{ recipe.ratingCount }} {{ recipe.ratingCount === 1 ? 'rating' : 'ratings' }})
+                </p>
+            }
 
             @if (recipe.dishType || recipe.dietType) {
                 <div class="d-flex flex-wrap gap-2 mb-3">

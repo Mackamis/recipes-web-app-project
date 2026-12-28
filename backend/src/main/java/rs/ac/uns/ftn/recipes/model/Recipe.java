@@ -23,6 +23,12 @@ public class Recipe {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
+    @Column(name = "average_rating")
+    private Double averageRating;
+
+    @Column(name = "rating_count", nullable = false)
+    private int ratingCount;
+
     @Column(name = "servings", nullable = false)
     private Integer servings;
 

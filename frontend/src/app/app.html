@@ -23,15 +23,36 @@
           @if (currentUser(); as user) {
             <li class="nav-item">
               <a class="button app-navbar__action" routerLink="/category-proposals">Proposals</a>
-              <a class="button app-navbar__action app-navbar__notification-link" routerLink="/notifications">
-                Notifications
-                @if (unreadNotifications() > 0) {
-                  <span class="notification-count">{{ unreadNotifications() > 99 ? '99+' : unreadNotifications() }}</span>
-                }
-              </a>
             </li>
             <li class="nav-item">
               <a class="button app-navbar__action" routerLink="/reports">My reports</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="button app-navbar__action app-navbar__notification-link"
+                routerLink="/notifications"
+                title="Notifications"
+                [attr.aria-label]="unreadNotifications() > 0 ? 'Notifications, unread items' : 'Notifications'"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M18 9a6 6 0 0 0-12 0c0 5-2.5 6-2.5 8h17C20.5 15 18 14 18 9ZM10 20a2.3 2.3 0 0 0 4 0M12 2v1"
+                  />
+                </svg>
+                @if (unreadNotifications() > 0) {
+                <span class="notification-dot" aria-hidden="true"></span>
+                }
+              </a>
             </li>
             <li class="nav-item">
               <a
@@ -80,6 +101,29 @@
   <main class="app-main" id="main-content">
     <router-outlet />
   </main>
+
+  <button
+    type="button"
+    class="button button--primary back-to-top"
+    [class.is-visible]="showBackToTop()"
+    [inert]="!showBackToTop()"
+    (click)="scrollToTop()"
+    aria-label="Back to top"
+  >
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 20V4m-7 7 7-7 7 7" />
+    </svg>
+  </button>
 
   <footer class="app-footer">
     <div class="container">

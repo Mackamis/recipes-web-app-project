@@ -84,7 +84,7 @@ export class RecipeView {
                 },
             });
         } else {
-            this.showRecipe(this.recipeService.getRecipeDetails(this.recipeId));
+            this.loadError.set('Recipe not found.');
         }
     }
 

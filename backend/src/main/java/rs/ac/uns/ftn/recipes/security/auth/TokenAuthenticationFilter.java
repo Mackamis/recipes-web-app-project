@@ -1,5 +1,6 @@
 package rs.ac.uns.ftn.recipes.security.auth;
 
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -49,6 +50,8 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             }
         } catch (ExpiredJwtException ex) {
             logger.debug("Token expired!");
+        } catch (UsernameNotFoundException ex) {
+            logger.debug("User from token does not exist!");
         }
 
         chain.doFilter(request, response);

@@ -23,4 +23,6 @@ public interface RecipeService {
 
     // trajno brise recept, dozvoljeno samo autoru
     void delete(Long id, User currentUser);
+
+    List<RecipeResponse> findLatestPublished();
 }

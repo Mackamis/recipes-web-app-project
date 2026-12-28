@@ -63,12 +63,14 @@ public class WebSecurityConfig {
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())); // za H2 konzolu
         http.exceptionHandling(ex -> ex.authenticationEntryPoint(restAuthenticationEntryPoint));
-        http.authorizeHttpRequests(request -> request
+                http.authorizeHttpRequests(request -> request
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/auth/login").permitAll()
                 .requestMatchers("/auth/signup").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers("/error").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/recipes/latest").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/recipes/{id:\\d+}").permitAll()
                 .anyRequest().authenticated());
         http.addFilterBefore(new TokenAuthenticationFilter(tokenUtils, userDetailsService()),
                 UsernamePasswordAuthenticationFilter.class);

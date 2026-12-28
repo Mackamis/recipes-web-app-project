@@ -54,9 +54,10 @@ class ContentReportServiceImplTest {
         User reporter = user("user");
         User otherUser = user("admin");
 
-        ContentReportResponse created = contentReportService.create(request(), reporter);
+        ContentReportResponse created = contentReportService.create(request(recipe()), reporter);
 
         assertNotNull(created.getId());
+        assertEquals("Test recipe", created.getContentLabel());
         assertEquals(ContentReportStatus.NEW, created.getStatus());
         assertEquals("user", created.getSubmittedBy());
         assertNotNull(created.getSubmittedAt());
@@ -68,7 +69,7 @@ class ContentReportServiceImplTest {
     void reporterCanWithdrawOnlyTheirNewReport() {
         User reporter = user("user");
         User otherUser = user("admin");
-        ContentReportResponse created = contentReportService.create(request(), reporter);
+        ContentReportResponse created = contentReportService.create(request(recipe()), reporter);
 
         assertThrows(
                 ResourceNotFoundException.class,
@@ -87,7 +88,7 @@ class ContentReportServiceImplTest {
     @Test
     void moderationDecisionNotifiesReporterAndCannotBeRepeated() {
         User reporter = user("user");
-        ContentReportResponse created = contentReportService.create(request(), reporter);
+        ContentReportResponse created = contentReportService.create(request(recipe()), reporter);
         long unreadBefore = notificationRepository.countByRecipientIdAndReadFalse(reporter.getId());
 
         ContentReportResponse decided = contentReportService.decide(
@@ -128,7 +129,7 @@ class ContentReportServiceImplTest {
     @Test
     void rejectionRequiresReasonAndCannotRemoveContent() {
         User reporter = user("user");
-        Long id = contentReportService.create(request(), reporter).getId();
+        Long id = contentReportService.create(request(recipe()), reporter).getId();
         assertThrows(ResourceConflictException.class, () -> contentReportService.decide(id,
                 decision(ContentReportStatus.REJECTED, false, "  ")));
         assertThrows(ResourceConflictException.class, () -> contentReportService.decide(id,
@@ -182,14 +183,33 @@ class ContentReportServiceImplTest {
     void unavailableTargetsCanStillBeReviewedWithoutRemoval() {
         Recipe recipe = recipe();
         assertUnavailable(report(recipe, ReportableContentType.COMMENT));
+        Long id = report(recipe, ReportableContentType.RECIPE);
         recipe.setStatus(RecipeStatus.DRAFT);
-        assertUnavailable(report(recipe, ReportableContentType.RECIPE));
-        ContentReportRequest mock = request();
-        mock.setContentId("chicken-strips");
-        Long id = contentReportService.create(mock, user("user")).getId();
         assertUnavailable(id);
         assertFalse(contentReportService.decide(id, decision(ContentReportStatus.ACCEPTED, false, null))
                 .isContentRemoved());
+    }
+
+    @Test
+    void rejectsMockMissingAndUnpublishedRecipes() {
+        Recipe recipe = recipe();
+        User reporter = user("user");
+        ContentReportRequest request = request(recipe);
+        request.setContentId("chicken-strips");
+        assertThrows(ResourceNotFoundException.class, () -> contentReportService.create(request, reporter));
+        request.setContentId("999999999");
+        assertThrows(ResourceNotFoundException.class, () -> contentReportService.create(request, reporter));
+        recipe.setStatus(RecipeStatus.DRAFT);
+        assertThrows(ResourceNotFoundException.class, () -> report(recipe, ReportableContentType.RECIPE));
+        assertThrows(ResourceNotFoundException.class, () -> report(recipe, ReportableContentType.PHOTO));
+        assertTrue(contentReportService.findMine(reporter).isEmpty());
+    }
+
+    @Test
+    void rejectsMissingCoverPhoto() {
+        Recipe recipe = recipe();
+        recipe.setCoverImage(null);
+        assertThrows(ResourceNotFoundException.class, () -> report(recipe, ReportableContentType.PHOTO));
     }
 
     private void assertUnavailable(Long id) {
@@ -200,8 +220,7 @@ class ContentReportServiceImplTest {
     }
 
     private Long report(Recipe recipe, ReportableContentType type) {
-        ContentReportRequest request = request();
-        request.setContentId(recipe.getId().toString());
+        ContentReportRequest request = request(recipe);
         request.setContentType(type);
         return contentReportService.create(request, user("user")).getId();
     }
@@ -232,11 +251,11 @@ class ContentReportServiceImplTest {
         return userRepository.findByUsername(username).orElseThrow();
     }
 
-    private ContentReportRequest request() {
+    private ContentReportRequest request(Recipe recipe) {
         ContentReportRequest request = new ContentReportRequest();
         request.setContentType(ReportableContentType.RECIPE);
-        request.setContentId("17");
-        request.setContentLabel("Test recipe");
+        request.setContentId(recipe.getId().toString());
+        request.setContentLabel("Client-supplied label");
         request.setReason("Unsafe instructions");
         return request;
     }

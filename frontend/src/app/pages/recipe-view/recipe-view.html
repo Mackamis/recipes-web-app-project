@@ -8,14 +8,16 @@
 
         @if (currentUser() && recipeData()) {
             <div class="ms-auto d-flex gap-2">
-                <button
-                    type="button"
-                    class="btn btn-sm btn-quiet recipe-view__action recipe-view__report-action"
-                    (click)="openReport('RECIPE', recipeId, recipeData()?.name ?? 'Recipe')"
-                >
-                    Report recipe
-                </button>
-                    @if (canManage()) {
+                @if (recipeData()?.status === 'PUBLISHED') {
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-quiet recipe-view__action recipe-view__report-action"
+                        (click)="openReport('RECIPE', recipeId, recipeData()?.name ?? 'Recipe')"
+                    >
+                        Report recipe
+                    </button>
+                }
+                @if (canManage()) {
                     <a [routerLink]="['/recipes', recipeId, 'edit']" class="btn btn-sm btn-quiet recipe-view__action">Edit</a>
                     <button
                         type="button"
@@ -68,7 +70,7 @@
                 >
                     {{ isSaved() ? '♥' : '♡' }}
                 </button>
-                @if (currentUser() && recipe.imageUrl) {
+                @if (currentUser() && recipe.status === 'PUBLISHED' && recipe.imageUrl) {
                     <button
                         type="button"
                         class="btn recipe-view__photo-report recipe-view__report-action position-absolute"

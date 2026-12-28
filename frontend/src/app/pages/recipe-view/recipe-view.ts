@@ -43,7 +43,6 @@ export class RecipeView {
     // dugmad "Edit" i "Delete" vidi samo autor recepta
     readonly canManage = computed(() => {
         const username = this.currentUser()?.username;
-        // probni recepti nemaju authorUsername, pa za njih uvek dobijamo false
         return !!username && this.recipeData()?.authorUsername === username;
     });
     readonly deleting = signal(false);      // true dok cekamo da bekend obrise recept

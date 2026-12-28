@@ -98,7 +98,8 @@ export interface RecipeDetails {
     readonly name: string;
     readonly description: string;
     readonly author: string;
-    readonly authorUsername?: string;
+    readonly authorUsername: string;
+    readonly status: RecipeStatus;
     readonly mealType: string;
     readonly dishType: string;
     readonly dietType: string;

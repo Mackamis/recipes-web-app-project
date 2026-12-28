@@ -135,17 +135,35 @@
           <li class="nav-item">
             <a class="nav-link px-2" routerLink="/browse">Browse</a>
           </li>
-          @if (currentUser()) {
+          @if (currentUser(); as user) {
+            @if (user.role === 'ADMIN') {
+              <li class="nav-item">
+                <a class="nav-link px-2" routerLink="/admin/catalog">Admin</a>
+              </li>
+            }
+            <li class="nav-item">
+              <a class="nav-link px-2" routerLink="/category-proposals">Proposals</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link px-2" routerLink="/reports">My reports</a>
+            </li>
             <li class="nav-item">
               <a class="nav-link px-2" routerLink="/notifications">Notifications</a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link px-2" routerLink="/profile">Profile</a>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link px-2" (click)="logout()">Logout</button>
+            </li>
+          } @else {
+            <li class="nav-item">
+              <a class="nav-link px-2" routerLink="/register">Register</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link px-2" routerLink="/login">Login</a>
+            </li>
           }
-          <li class="nav-item">
-            <a class="nav-link px-2" routerLink="/register">Register</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link px-2" routerLink="/login">Login</a>
-          </li>
         </ul>
       </nav>
       <p class="text-center app-footer__copyright">© {{ currentYear }} Recipes</p>

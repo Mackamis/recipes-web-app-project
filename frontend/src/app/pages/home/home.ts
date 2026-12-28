@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Recipe } from '../../recipes/recipe.model';
@@ -8,7 +9,7 @@ const CARDS_PER_SLIDE = 3;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   styleUrl: './home.css',
   templateUrl: './home.html',
 })
@@ -17,6 +18,7 @@ export class Home {
   private readonly userService = inject(UserService);
 
   readonly latestRecipes = signal<Recipe[]>([]);
+  readonly pantrySamples = computed(() => this.latestRecipes().slice(-CARDS_PER_SLIDE));
   readonly loading = signal(true);      // true dok cekamo odgovor
   readonly errorMessage = signal('');
 

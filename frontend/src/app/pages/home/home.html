@@ -41,27 +41,7 @@
         <div class="carousel-inner">
           @for (slide of slides(); track $index) {
             <div class="carousel-item" [class.active]="$first">
-              <div class="recipe-grid">
-                @for (recipe of slide; track recipe.id) {
-                  <a class="recipe-card-link" [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'Open recipe ' + recipe.name">
-                    <article class="recipe-card">
-                      <div class="recipe-card__image">
-                        @if (recipe.imageUrl) {
-                          <img [src]="recipe.imageUrl" alt="" decoding="async" />
-                        } @else {
-                          <div class="d-flex align-items-center justify-content-center h-100 text-secondary">No cover photo</div>
-                        }
-                        <span class="recipe-card__tag">New</span>
-                      </div>
-                      <div class="recipe-card__body">
-                        <h3>{{ recipe.name }}</h3>
-                        <p>{{ recipe.description }}</p>
-                        <span class="recipe-card__meta">{{ recipe.time }} min <span aria-hidden="true">·</span> {{ recipe.category }}</span>
-                      </div>
-                    </article>
-                  </a>
-                }
-              </div>
+              <ng-container *ngTemplateOutlet="recipeGrid; context: { $implicit: slide, tag: 'New' }" />
             </div>
           }
         </div>
@@ -129,8 +109,34 @@
       </a>
     </div>
 
-    <div class="card text-center">
-      <div class="card-body py-4 text-secondary">Recipes that match your pantry will show up here.</div>
-    </div>
+    @if (pantrySamples().length) {
+      <ng-container *ngTemplateOutlet="recipeGrid; context: { $implicit: pantrySamples(), tag: 'Sample pick' }" />
+    } @else if (!loading() && !errorMessage()) {
+      <p class="text-secondary mb-0">No recipes have been published yet.</p>
+    }
   </section>
 </div>
+
+<ng-template #recipeGrid let-recipes let-tag="tag">
+  <div class="recipe-grid">
+    @for (recipe of recipes; track recipe.id) {
+      <a class="recipe-card-link" [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'Open recipe ' + recipe.name">
+        <article class="recipe-card">
+          <div class="recipe-card__image">
+            @if (recipe.imageUrl) {
+              <img [src]="recipe.imageUrl" alt="" decoding="async" />
+            } @else {
+              <div class="d-flex align-items-center justify-content-center h-100 text-secondary">No cover photo</div>
+            }
+            <span class="recipe-card__tag">{{ tag }}</span>
+          </div>
+          <div class="recipe-card__body">
+            <h3>{{ recipe.name }}</h3>
+            <p>{{ recipe.description }}</p>
+            <span class="recipe-card__meta">{{ recipe.time }} min <span aria-hidden="true">·</span> {{ recipe.category }}</span>
+          </div>
+        </article>
+      </a>
+    }
+  </div>
+</ng-template>

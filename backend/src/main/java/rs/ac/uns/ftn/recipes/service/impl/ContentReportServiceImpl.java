@@ -50,16 +50,25 @@ public class ContentReportServiceImpl implements ContentReportService {
         ContentReport report = new ContentReport();
         report.setContentType(request.getContentType());
         report.setContentId(request.getContentId().trim());
-        report.setContentLabel(request.getContentLabel().trim());
+        if (report.getContentType() == ReportableContentType.COMMENT) {
+            report.setContentLabel(request.getContentLabel().trim());
+        } else {
+            Recipe recipe = publishedRecipe(report, false)
+                    .orElseThrow(() -> new ResourceNotFoundException("Published recipe not found."));
+            report.setContentId(recipe.getId().toString());
+            report.setContentLabel(recipe.getName());
+            if (report.getContentType() == ReportableContentType.PHOTO) {
+                String cover = recipe.getCoverImage();
+                if (cover == null || cover.isBlank()) {
+                    throw new ResourceNotFoundException("Recipe cover photo not found.");
+                }
+                report.setContentLabel("Photo on " + recipe.getName());
+                report.setReportedPhotoHash(photoHash(cover));
+            }
+        }
         report.setReason(request.getReason().trim());
         report.setReporter(reporter);
         report.setStatus(ContentReportStatus.NEW);
-        if (report.getContentType() == ReportableContentType.PHOTO) {
-            publishedRecipe(report, false).map(Recipe::getCoverImage)
-                    .filter(image -> !image.isBlank())
-                    .map(this::photoHash)
-                    .ifPresent(report::setReportedPhotoHash);
-        }
         return toResponse(contentReportRepository.save(report));
     }
 

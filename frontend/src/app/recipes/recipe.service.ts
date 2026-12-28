@@ -80,6 +80,7 @@ export class RecipeService {
       description: this.shortText(story),
       author: recipe.authorFullName || recipe.authorUsername,
       authorUsername: recipe.authorUsername,
+      status: recipe.status,
       mealType: labelOf(MEAL_TYPES, recipe.mealType),
       dishType: labelOf(DISH_TYPES, recipe.dishType),
       dietType: labelOf(DIET_TYPES, recipe.dietType),

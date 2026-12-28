@@ -40,6 +40,12 @@ public class RecipeController {
         return ResponseEntity.ok(recipeService.findPublishedByAuthor(username));
     }
 
+    // GET /api/recipes/latest, najnoviji objavljeni recepti za pocetnu stranicu
+    @GetMapping("/latest")
+    public ResponseEntity<List<RecipeResponse>> getLatestRecipes() {
+        return ResponseEntity.ok(recipeService.findLatestPublished());
+    }
+
     // GET /api/recipes/{id}, jedan recept
     @GetMapping("/{id}")
     public ResponseEntity<RecipeResponse> getRecipe(@PathVariable Long id, Authentication authentication) {
@@ -60,6 +66,9 @@ public class RecipeController {
     }
 
     private User currentUser(Authentication authentication) {
-        return (User) authentication.getPrincipal();
+        if (authentication != null && authentication.getPrincipal() instanceof User user) {
+            return user;
+        }
+        return null;
     }
 }

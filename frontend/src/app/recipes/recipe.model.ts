@@ -5,6 +5,4 @@ export interface Recipe {
   readonly time: number;
   readonly category: string;
   readonly imageUrl: string;
-  readonly releaseDate: string;
-  readonly grade: number;
 }

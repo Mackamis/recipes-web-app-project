@@ -70,6 +70,13 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<RecipeResponse> findLatestPublished() {
+        return recipeRepository.findTop6ByStatusOrderByCreatedAtDesc(RecipeStatus.PUBLISHED)
+                .stream().map(RecipeResponse::new).toList();
+    }
+
+    @Override
     @Transactional
     public RecipeResponse update(Long id, RecipeRequest req, User currentUser) {
         Recipe recipe = getOwnRecipeOrThrow(id, currentUser, "You can only edit your own recipes.");
@@ -113,7 +120,7 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     private boolean isAuthor(Recipe recipe, User user) {
-        return recipe.getAuthor().getId().equals(user.getId());
+        return user != null && recipe.getAuthor().getId().equals(user.getId());
     }
 
     // prepisuje podatke iz zahteva u entitet, koriste je i create() i update()

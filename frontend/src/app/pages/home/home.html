@@ -23,23 +23,73 @@
       </a>
     </div>
 
-    <div class="recipe-grid">
-      @for (recipe of latestRecipes; track recipe.id) {
-        <a class="recipe-card-link" [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'Open recipe ' + recipe.name">
-          <article class="recipe-card">
-            <div class="recipe-card__image">
-              <img [src]="recipe.imageUrl" alt="" loading="lazy" decoding="async" />
-              <span class="recipe-card__tag">New</span>
+    @if (loading()) {
+      <div class="d-flex justify-content-center py-5">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Loading recipes...</span>
+        </div>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3 mb-0" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="btn btn-sm btn-quiet" (click)="loadRecipes()">Try again</button>
+      </div>
+    } @else if (slides().length === 0) {
+      <p class="text-secondary mb-0">No recipes have been published yet.</p>
+    } @else {
+      <div id="latestCarousel" class="carousel slide recipe-carousel" aria-label="Latest recipes">
+        <div class="carousel-inner">
+          @for (slide of slides(); track $index) {
+            <div class="carousel-item" [class.active]="$first">
+              <div class="recipe-grid">
+                @for (recipe of slide; track recipe.id) {
+                  <a class="recipe-card-link" [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'Open recipe ' + recipe.name">
+                    <article class="recipe-card">
+                      <div class="recipe-card__image">
+                        @if (recipe.imageUrl) {
+                          <img [src]="recipe.imageUrl" alt="" decoding="async" />
+                        } @else {
+                          <div class="d-flex align-items-center justify-content-center h-100 text-secondary">No cover photo</div>
+                        }
+                        <span class="recipe-card__tag">New</span>
+                      </div>
+                      <div class="recipe-card__body">
+                        <h3>{{ recipe.name }}</h3>
+                        <p>{{ recipe.description }}</p>
+                        <span class="recipe-card__meta">{{ recipe.time }} min <span aria-hidden="true">·</span> {{ recipe.category }}</span>
+                      </div>
+                    </article>
+                  </a>
+                }
+              </div>
             </div>
-            <div class="recipe-card__body">
-              <h3>{{ recipe.name }}</h3>
-              <p>{{ recipe.description }}</p>
-              <span class="recipe-card__meta">{{ recipe.time }} min <span aria-hidden="true">·</span> {{ recipe.category }}</span>
-            </div>
-          </article>
-        </a>
-      }
-    </div>
+          }
+        </div>
+
+        @if (slides().length > 1) {
+          <button class="carousel-control-prev" type="button" data-bs-target="#latestCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#latestCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+          </button>
+
+          <div class="carousel-indicators">
+            @for (slide of slides(); track $index) {
+              <button
+                type="button"
+                data-bs-target="#latestCarousel"
+                [attr.data-bs-slide-to]="$index"
+                [class.active]="$first"
+                [attr.aria-label]="'Slide ' + ($index + 1)"
+              ></button>
+            }
+          </div>
+        }
+      </div>
+    }
   </section>
 
   <section class="recipe-section" aria-labelledby="popular-heading">
@@ -58,22 +108,8 @@
       </a>
     </div>
 
-    <div class="recipe-grid">
-      @for (recipe of popularRecipes; track recipe.id) {
-        <article class="recipe-card">
-          <div class="recipe-card__image">
-            <img [src]="recipe.imageUrl" alt="" loading="lazy" decoding="async" />
-            <span class="recipe-card__rating" [attr.aria-label]="'Rating ' + recipe.grade + ' out of 5'">
-              ★ {{ recipe.grade.toFixed(1) }}
-            </span>
-          </div>
-          <div class="recipe-card__body">
-            <h3>{{ recipe.name }}</h3>
-            <p>{{ recipe.description }}</p>
-            <span class="recipe-card__meta">{{ recipe.time }} min <span aria-hidden="true">·</span> {{ recipe.category }}</span>
-          </div>
-        </article>
-      }
+    <div class="card text-center">
+      <div class="card-body py-4 text-secondary">Popular recipes will show up here once ratings are available.</div>
     </div>
   </section>
 
@@ -93,20 +129,8 @@
       </a>
     </div>
 
-    <div class="recipe-grid">
-      @for (recipe of pantryRecipes; track recipe.id) {
-        <article class="recipe-card">
-          <div class="recipe-card__image">
-            <img [src]="recipe.imageUrl" alt="" loading="lazy" decoding="async" />
-            <span class="recipe-card__tag">Pantry pick</span>
-          </div>
-          <div class="recipe-card__body">
-            <h3>{{ recipe.name }}</h3>
-            <p>{{ recipe.description }}</p>
-            <span class="recipe-card__meta">{{ recipe.time }} min <span aria-hidden="true">·</span> {{ recipe.category }}</span>
-          </div>
-        </article>
-      }
+    <div class="card text-center">
+      <div class="card-body py-4 text-secondary">Recipes that match your pantry will show up here.</div>
     </div>
   </section>
 </div>

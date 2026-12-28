@@ -196,3 +196,34 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
+
+.recipe-carousel {
+  padding-inline: 3rem;
+}
+
+.recipe-carousel .carousel-item {
+  padding: 0.25rem 0.25rem 1rem;
+}
+
+.recipe-carousel .recipe-card {
+  height: 100%;
+}
+
+.recipe-carousel .carousel-control-prev,
+.recipe-carousel .carousel-control-next {
+  width: 3rem;
+}
+
+.recipe-carousel .carousel-control-prev-icon,
+.recipe-carousel .carousel-control-next-icon {
+  filter: invert(1);
+}
+
+.recipe-carousel .carousel-indicators {
+  margin: 0;
+  position: static;
+}
+
+.recipe-carousel .carousel-indicators [data-bs-target] {
+  background-color: var(--color-brand);
+}

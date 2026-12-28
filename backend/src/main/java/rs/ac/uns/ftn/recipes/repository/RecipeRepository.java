@@ -19,4 +19,6 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
     // objavljeni recepti na tudjem profilu
     List<Recipe> findAllByAuthorIdAndStatusOrderByCreatedAtDesc(Long authorId, RecipeStatus status);
+
+    List<Recipe> findTop6ByStatusOrderByCreatedAtDesc(RecipeStatus status);
 }

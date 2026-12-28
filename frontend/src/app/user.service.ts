@@ -95,14 +95,16 @@ export class UserService {
         return token;
     }
 
-    updateProfile(changes: ProfileUpdate): string | null {
-        const current = this.currentUser();
-        if (!current) {
-            return 'You are not logged in.';
-        }
+    updateProfile(changes: ProfileUpdate): Observable<LoggedInUser> {
+        return this.http
+            .put<LoggedInUser>(`${API_URL}/api/profile`, changes)
+            .pipe(tap(user => this.setCurrentUser(user)));
+    }
 
-        this.setCurrentUser({ ...current, ...changes });
-        return null;
+    refreshCurrentUser(): Observable<LoggedInUser> {
+        return this.http
+            .get<LoggedInUser>(`${API_URL}/api/whoami`)
+            .pipe(tap(user => this.setCurrentUser(user)));
     }
 
     getErrorMessage(err: unknown, fallback: string): string {

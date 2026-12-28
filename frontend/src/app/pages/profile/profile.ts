@@ -48,7 +48,10 @@ export class Profile {
 
   readonly savedRecipesCount = 0;           // omiljeni recepti jos nisu implementirani
 
-  constructor() {
+    constructor() {
+    this.userService.refreshCurrentUser().subscribe({
+      error: err => console.warn('Profile could not be refreshed from the server.', err),
+    });
     this.loadRecipes();
   }
 

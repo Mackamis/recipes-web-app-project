@@ -1,16 +1,16 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { ContentReport, ReportDecision, ReportDetails } from '../../reports/content-report.model';
+import { ContentReport } from '../../reports/content-report.model';
 import { ContentReportService } from '../../reports/content-report.service';
+import { ReportReviewDialog } from '../../shared/report-review-dialog/report-review-dialog';
 import { UserService } from '../../user.service';
 
 type Section = 'Active' | 'Processed' | 'Withdrawn';
 
 @Component({
   selector: 'app-admin-reports',
-  imports: [DatePipe, TitleCasePipe, FormsModule, RouterLink],
+  imports: [DatePipe, TitleCasePipe, FormsModule, ReportReviewDialog],
   templateUrl: './admin-reports.html',
   styleUrls: ['../admin-catalog/admin-catalog.css', './admin-reports.css'],
 })
@@ -20,7 +20,6 @@ export class AdminReports {
   private readonly reports = signal<readonly ContentReport[]>([]);
   readonly loading = signal(false);
   readonly opening = signal<string | null>(null);
-  readonly saving = signal(false);
   readonly error = signal('');
   readonly success = signal('');
   readonly sections: Section[] = ['Active', 'Processed', 'Withdrawn'];
@@ -53,12 +52,6 @@ export class AdminReports {
     const start = (this.page() - 1) * this.pageSize;
     return this.filtered().slice(start, start + this.pageSize);
   });
-
-  readonly details = signal<ReportDetails | null>(null);
-  readonly decisionError = signal('');
-  action: ReportDecision['status'] | null = null;
-  reason = '';
-  removeContent = false;
 
   constructor() {
     this.load();
@@ -94,7 +87,7 @@ export class AdminReports {
     this.page.set(Math.min(this.page(), this.totalPages()));
   }
 
-  open(id: string, dialog: HTMLDialogElement): void {
+  open(id: string, dialog: ReportReviewDialog): void {
     this.opening.set(id);
     this.success.set('');
     this.error.set('');
@@ -102,9 +95,7 @@ export class AdminReports {
       next: details => {
         this.opening.set(null);
         this.updateReport(details.report);
-        this.details.set(details);
-        this.choose(null);
-        dialog.showModal();
+        dialog.open(details);
       },
       error: err => {
         this.opening.set(null);
@@ -113,41 +104,14 @@ export class AdminReports {
     });
   }
 
-  choose(action: ReportDecision['status'] | null): void {
-    this.action = action;
-    this.reason = '';
-    this.removeContent = false;
-    this.decisionError.set('');
+  onDecided(updated: ContentReport): void {
+    this.updateReport(updated);
+    this.success.set(`Report #${updated.id} ${updated.status.toLowerCase()}.` +
+      (updated.contentRemoved ? ' Reported content removed.' : ''));
   }
 
-  submit(dialog: HTMLDialogElement): void {
-    const details = this.details();
-    if (!details || details.report.status !== 'NEW' || !this.action || this.saving()) return;
-    if (this.action === 'REJECTED' && !this.reason.trim()) return;
-    const decision: ReportDecision = this.action === 'REJECTED'
-      ? { status: 'REJECTED', rejectionReason: this.reason.trim() }
-      : { status: 'ACCEPTED', removeContent: !!details.recipe && this.removeContent };
-    this.saving.set(true);
-    this.decisionError.set('');
-    this.service.decide(details.report.id, decision).subscribe({
-      next: updated => {
-        this.saving.set(false);
-        this.updateReport(updated);
-        dialog.close();
-        this.success.set(`Report #${updated.id} ${updated.status.toLowerCase()}.` +
-          (updated.contentRemoved ? ' Reported content removed.' : ''));
-      },
-      error: err => {
-        this.saving.set(false);
-        const message = this.users.getErrorMessage(err, 'Could not save this decision.');
-        if (err.status === 409 || err.status === 404) {
-          dialog.close();
-          this.load();
-          this.error.set(message);
-        } else {
-          this.decisionError.set(message);
-        }
-      },
-    });
+  onOutdated(message: string): void {
+    this.load();
+    this.error.set(message);
   }
 }
